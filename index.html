@@ -197,6 +197,8 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--pink)}
     <input id="q" type="search" placeholder="Search tacos, bars, museums, Coyoacán…" aria-label="Search ideas">
     <div class="seg" id="groups" role="tablist" aria-label="Type"></div><div class="toggles" id="toggles"></div>
   </div>
+  <div class="viewsw" id="viewsw"><button data-v="list" aria-pressed="true">List</button><button data-v="hood" aria-pressed="false">By neighborhood</button></div>
+  <div class="hoodnav" id="hoodnav"></div>
   <p class="rc" id="rc" style="margin-top:0"></p>
   <div id="ideas"></div>
   <form class="custom" id="customform">
@@ -516,8 +518,8 @@ table{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
 .toast{background:var(--plum)}
 </style>
 <style>
-.hdate b{display:block;font-size:36px;letter-spacing:-.035em!important;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.hdate>span{display:block;font-size:20px;font-weight:600;opacity:.82;margin-top:4px}
+.hdate b{display:block;font-size:20px;opacity:.9;letter-spacing:-.035em!important;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.hdate>span{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:2px}
 .htop{align-items:flex-start!important}
 .kicker{font-size:17px;font-weight:500;margin-top:14px;color:rgba(255,255,255,.82);letter-spacing:-.01em}.kicker b{font-weight:800;color:#fff}
 .hsub a{color:#fff;text-decoration:none;display:inline-flex;align-items:baseline;gap:6px;font-size:16px}.hsub a b{font-weight:800;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:4px}.hsub a span{font-weight:500;opacity:.8}.hsub a i{font-style:normal;font-size:13px;opacity:.8}.hsub{opacity:1!important}
@@ -548,6 +550,23 @@ table{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
 .nyestats b{display:block;font-size:22px;font-weight:800;color:#ffd66b;letter-spacing:-.02em;margin-top:2px}
 #nye .sec{margin-top:28px}
 #nye .lead{color:#4b4057}
+</style>
+<style>
+.viewsw{display:inline-flex;background:#fff;border-radius:14px;box-shadow:var(--sh);padding:4px;gap:4px;margin:2px 0 12px}
+.viewsw button{border:0;background:none;font:700 13.5px 'Plus Jakarta Sans',sans-serif;color:var(--mute);padding:8px 14px;border-radius:10px;cursor:pointer}
+.viewsw button[aria-pressed=true]{background:var(--plum);color:#fff}
+.hoodnav{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 10px;padding:2px 16px 6px;scrollbar-width:none}
+.hoodnav:empty{display:none}
+.hoodnav button{flex:none;border:0;background:#fff;box-shadow:var(--sh);border-radius:99px;padding:7px 12px;font:700 13px 'Plus Jakarta Sans',sans-serif;color:var(--ink);cursor:pointer}
+.hoodnav small{margin-left:6px;color:var(--pinkink);font-weight:800}
+.hood{margin-top:22px}
+.hoodh{background:linear-gradient(120deg,#fff0f6,#fff5ec);border:1px solid #ffdbe8;border-radius:20px;padding:16px 18px;margin-bottom:10px}
+.hoodh h3{font-size:21px;font-weight:800;letter-spacing:-.025em}
+.hoodh p{color:#4b4057;font-size:14px;margin-top:3px}
+.hoodm{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.hoodm span:first-child{color:var(--green)}
+.hoodd{margin-top:8px;font-size:13px;font-weight:700;color:var(--ink);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hoodd a{background:var(--grad);color:#fff;text-decoration:none;border-radius:99px;padding:3px 10px;font-size:12.5px}
 </style>
 <script>
 {
@@ -988,13 +1007,13 @@ function drawMap(list,num,refit){
 const ULIVADDR='Mexicali 83, Hipódromo Condesa, Ciudad de México';
 const dest=p=>(p.q||p.n)+', Ciudad de México';
 const walkable=p=>{const d=km(p);return d!=null&&d<2.6};
-const appleDir=p=>'https://maps.apple.com/?saddr='+encodeURIComponent(ULIVADDR)+'&daddr='+encodeURIComponent(dest(p))+'&dirflg='+(walkable(p)?'w':'d');
-const googleDir=p=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(ULIVADDR)+'&destination='+encodeURIComponent(dest(p))+'&travelmode='+(walkable(p)?'walking':'driving');
+const appleDir=p=>'https://maps.apple.com/?q='+encodeURIComponent(p.q||p.n)+(p.lat!=null?'&sll='+p.lat+','+p.lng+'&z=16':'');
+const googleDir=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dest(p));
 const appleQ=p=>'https://maps.apple.com/?q='+encodeURIComponent(dest(p));
 function mcard(id){
   const p=id==='air'?AIR:find(id);if(!p)return;sel=id;const w=where(id);
   const home=id==='rooftop';
-  $('mcard').innerHTML=`<button class="x" aria-label="Close">×</button><h3>${home?'ULIV Condesa (home)':esc(p.n)}</h3><p>${home?'Mexicali 83, Hipódromo Condesa':`${p.id!=='air'?esc(kindOf(p).label)+' · '+esc(kindOf(p).sub)+'<br>':''}<b style="color:#0a7d55">${far(p)} from ULIV</b>${w?' · <b style="color:var(--ink)">'+dlabel(w.day)+', '+slabel(w.slot)+'</b>':''}`}</p><div class="btns">${p.lat!=null&&!home?`<a class="b sm pri" href="${appleDir(p)}" target="_blank" rel="noopener">Apple Maps · ${walkable(p)?'walk':'drive'}</a><a class="b sm" href="${googleDir(p)}" target="_blank" rel="noopener">Google Maps · ${walkable(p)?'walk':'drive'}</a>${walkable(p)?'':`<a class="b sm" href="${uber(p)}" target="_blank" rel="noopener">Uber</a>`}`:''}${home||id==='air'?'':webBtns(p)}${home||id==='air'?'':`<button class="b sm" data-add="${p.id}">${w?'Move':'Add to plan'}</button>`}</div>`;
+  $('mcard').innerHTML=`<button class="x" aria-label="Close">×</button><h3>${home?'ULIV Condesa (home)':esc(p.n)}</h3><p>${home?'Mexicali 83, Hipódromo Condesa':`${p.id!=='air'?esc(kindOf(p).label)+' · '+esc(kindOf(p).sub)+'<br>':''}<b style="color:#0a7d55">${far(p)} from ULIV</b>${w?' · <b style="color:var(--ink)">'+dlabel(w.day)+', '+slabel(w.slot)+'</b>':''}`}</p><div class="btns">${p.lat!=null&&!home?`<a class="b sm pri" href="${appleDir(p)}" target="_blank" rel="noopener">Apple Maps</a><a class="b sm" href="${googleDir(p)}" target="_blank" rel="noopener">Google Maps</a>${walkable(p)?'':`<a class="b sm" href="${uber(p)}" target="_blank" rel="noopener">Uber</a>`}`:''}${home||id==='air'?'':webBtns(p)}${home||id==='air'?'':`<button class="b sm" data-add="${p.id}">${w?'Move':'Add to plan'}</button>`}</div>`;
   $('mcard').classList.add('on');
   $('mcard').querySelector('.x').onclick=()=>{sel=null;$('mcard').classList.remove('on');drawMap(mapList,numbered)};
   drawMap(mapList,numbered);
@@ -1097,12 +1116,37 @@ function match(p,ignoreGroup){
 function ideaRow(p){const w=where(p.id),[sl,sc]=SRC(p),o=openIdea===p.id;
   return `<div class="idea ${o?'open':''} ${w?'done':''}" style="--kc:${kindOf(p).col}"><div class="ih"><button class="main" data-itog="${p.id}" aria-expanded="${o}"><strong>${esc(p.n)}</strong><span class="krow">${kindPill(p)}</span><span class="desc">${esc(p.d)}</span><span class="sub"><span class="far">${far(p)}</span><span class="chip ${sc}">${sl}</span>${tixChip(p)}</span></button>${w?`<button class="add done" data-add="${p.id}" aria-label="Planned for ${dlabel(w.day)}, tap to move">✓ ${dlabel(w.day)}<br>${slotsLabel(w.slots)}</button>`:`<button class="add" data-qadd="${p.id}" aria-label="Add ${esc(p.n)}">+</button>`}</div>
   <div class="ib">${p.t?`<p class="plan4">Plan for about ${esc(p.t)}</p>`:''}${tixLine(p)}<div class="btns">${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}<button class="b sm" data-star="${p.id}">${S.stars[p.id]?'★ Saved':'☆ Save'}</button>${p.mine?`<button class="b sm" data-del="${p.id}">Delete</button>`:''}</div></div></div>`}
+const AREAS=[
+ ['rc','Roma & Condesa','Home turf: tacos, bars and leafy streets, all walkable.',['Roma','Roma Norte','Roma Sur','Condesa','Hipódromo / Roma','Doctores']],
+ ['centro','Centro Histórico','Zócalo, Bellas Artes, cantinas and the old city.',['Centro','Zócalo','Centro / Juárez','Centro norte','Guerrero','Santa María','Buenavista','Tabacalera']],
+ ['juarez','Juárez & Reforma','Cocktail bars and the Angel, between Roma and Centro.',['Juárez','Reforma','San Rafael']],
+ ['chapu','Chapultepec & Polanco','The big park, Anthropology museum and fancy dinners.',['Polanco','Nuevo Polanco','Chapultepec','Chapultepec 2nd section','Tacubaya']],
+ ['coy','Coyoacán & San Ángel','Frida, markets and cobblestone plazas in the south.',['Coyoacán','Coyoacán south','San Ángel']],
+ ['south','South & east','Xochimilco canals and the big markets.',['Xochimilco','Del Valle','Jamaica']],
+ ['trip','Day trips','Out of the city: plan a full day.',[]],
+ ['any','All over town','Branches everywhere, or wherever you are.',[]]];
+const hoodOf=p=>{if(kindOf(p).k==='T'||/km|h east|h south|Teotihuac/.test(p.a||''))return 'trip';const h=AREAS.find(h=>h[3].includes(p.a));return h?h[0]:'any'};
+let bview='list';
+$('viewsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bview=b.dataset.v;document.querySelectorAll('#viewsw button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBuild();});
+$('hoodnav').addEventListener('click',e=>{const b=e.target.closest('[data-hj]');if(b){const t=$('hood-'+b.dataset.hj);if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-140,behavior:'smooth'})}});
+function hoodHTML(list){
+  const out=[],nav=[];
+  AREAS.forEach(([k,n,d])=>{const its=list.filter(p=>hoodOf(p)===k);if(!its.length)return;
+    const open=its.filter(p=>!where(p.id)),done=its.filter(p=>where(p.id));
+    const days=[...new Set(done.map(p=>where(p.id).day))].sort();
+    const ks=its.map(km).filter(x=>x!=null),avg=ks.length?ks.reduce((a,b)=>a+b,0)/ks.length:null;
+    nav.push(`<button data-hj="${k}">${n}<small>${open.length}</small></button>`);
+    out.push(`<section class="hood" id="hood-${k}"><div class="hoodh"><h3>${n}</h3><p>${d}</p><div class="hoodm">${avg!=null&&k!=='any'?`<span>~${avg<1?Math.round(avg*1000)+' m':avg.toFixed(1)+' km'} from ULIV</span>`:''}<span>${open.length} to add${done.length?' · '+done.length+' planned':''}</span></div>${days.length?`<div class="hoodd">On your plan: ${days.map(dk=>`<a href="#${dk}">${dlabel(dk)}</a>`).join('')}</div>`:''}</div>${open.map(ideaRow).join('')}${done.map(ideaRow).join('')}</section>`)});
+  return [out.join('')||'<p class="none">Nothing matches. Try another word or tab.</p>',nav.join('')];
+}
 function renderBuild(){
   const base=all().filter(p=>p.id!=='air');
   $('groups').innerHTML=GROUPS.map(([k,n])=>{const c=base.filter(p=>!where(p.id)&&match(p,true)&&(k==='all'||groupOf(p)===k)).length;return `<button role="tab" data-g="${k}" aria-selected="${grp===k}">${n}<small>${c}</small></button>`}).join('');
   const list=base.filter(p=>match(p)).sort((a,b)=>(isFriend(b)-isFriend(a))||((km(a)??60)-(km(b)??60)));
   const open=list.filter(p=>!where(p.id)),done=list.filter(p=>where(p.id));
   $('rc').textContent=open.length?`${open.length} ideas to choose from · tap + to add`:'';
+  if(bview==='hood'){const [h,n]=hoodHTML(list);$('hoodnav').innerHTML=n;$('rc').textContent='Group stops in the same area into one day to cut Uber time.';$('ideas').innerHTML=h;return}
+  $('hoodnav').innerHTML='';
   $('ideas').innerHTML=(open.map(ideaRow).join('')||`<p class="none">${done.length?'You’ve planned everything here.':'Nothing matches. Try another word or tab.'}</p>`)+(done.length?`<div class="donebox"><button class="donehead" id="donetog" aria-expanded="${showDone}">✓ Already in your plan (${done.length})<span>${showDone?'Hide':'Show'}</span></button>${showDone?done.map(ideaRow).join(''):''}</div>`:'');
 }
 $('ideas').addEventListener('click',e=>{
