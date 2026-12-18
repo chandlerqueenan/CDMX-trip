@@ -58,7 +58,7 @@ nav.tabs a{text-align:center;text-decoration:none;color:var(--mute);font-weight:
 nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--pink)}
 </style>
 <header class="hero"><div class="wrap">
-  <div class="htop"><span class="hdate">¡Vámonos! · Dec 26 – Jan 1</span><button class="sharebtn" id="sharebtn" type="button">Share</button></div>
+  <div class="htop"><span class="hdate"><b>¡Vámonos!</b><span>Dec 26 – Jan 1</span></span><button class="sharebtn" id="sharebtn" type="button">Share</button></div>
   <div class="kicker">Chandler &amp; McKenna take on</div><h1>Mexico City</h1>
   <div class="hsub">ULIV Condesa · Mexicali 83</div>
   <div class="hmeta"><span class="count" id="countdown">Dec 26 – Jan 1</span><span class="sync"><i class="syncdot"></i><span id="sync">Saved on this device</span></span></div>
@@ -516,6 +516,9 @@ table{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
 .toast{background:var(--plum)}
 </style>
 <style>
+.hdate b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.hdate>span{display:block;font-size:16px;font-weight:700;opacity:.92;margin-top:3px}
+.htop{align-items:flex-start!important}
 .kicker{font-size:15px;font-weight:700;margin-top:20px;opacity:.95;letter-spacing:-.01em}
 .hero .kicker+h1{margin-top:2px}
 .days{padding-left:16px;scroll-padding-left:16px}
