@@ -203,7 +203,7 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--pink)}
   <div id="ideas"></div>
   <form class="custom" id="customform">
     <h3>Add your own idea</h3>
-    <button class="b sm resbtn" type="button" data-res="new" style="margin:2px 0 10px">🍽 Add a reservation (paste from Resy)</button>
+    <button class="b sm resbtn" type="button" data-res="new" style="margin:2px 0 10px">🍽 Add a reservation (paste from Resy or OpenTable)</button>
     <div class="r"><input id="cname" placeholder="e.g. Dinner with Ale’s cousin" aria-label="Idea name" maxlength="80"><select id="ccat" aria-label="Category"></select><button class="b pri" type="submit">Add</button></div>
   </form>
 </main>
@@ -396,7 +396,7 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 </div></div>
 <div class="sheet" id="rsheet" role="dialog" aria-modal="true" aria-labelledby="rtitle"><div class="in">
   <h3 id="rtitle">Add a reservation</h3>
-  <div class="lbl">Paste from Resy <span style="font-weight:600">(optional) the confirmation text or email</span></div>
+  <div class="lbl">Paste from Resy or OpenTable <span style="font-weight:600">(optional) the confirmation text or email</span></div>
   <textarea id="rpaste" rows="3" placeholder="e.g. Your reservation at Contramar is confirmed for Tue, Dec 29 at 2:00 PM for 2 guests"></textarea>
   <div id="rparsed"></div>
   <div class="lbl">Restaurant or place</div>
@@ -404,7 +404,7 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   <div class="lbl">Which day?</div><div class="grid7" id="rdays"></div>
   <div class="rgrid"><label><span class="lbl">Time</span><input id="rtime" type="time" value="19:30"></label><label><span class="lbl">Party</span><input id="rparty" type="number" min="1" max="20" value="2"></label></div>
   <div class="lbl">Confirmation # or note <span style="font-weight:600">(optional)</span></div><input id="rconf" placeholder="e.g. Conf #A1B2 · ask for patio" maxlength="80">
-  <div class="lbl">Resy link <span style="font-weight:600">(optional)</span></div><input id="rlink" type="url" placeholder="https://resy.com/..." maxlength="300">
+  <div class="lbl">Reservation link <span style="font-weight:600">(optional) Resy or OpenTable</span></div><input id="rlink" type="url" placeholder="https://resy.com/… or https://www.opentable.com/…" maxlength="300">
   <div id="rwarn"></div>
   <div class="foot"><button class="b" id="rremove" type="button">Remove reservation</button><span class="btns"><button class="b" id="rcancel" type="button">Cancel</button><button class="b pri" id="rsave" type="button">Save</button></span></div>
 </div></div>
@@ -596,8 +596,11 @@ ul.notes li.rs b{color:#5b3fd1}
 #rsheet textarea,#rsheet input:not([type=number]):not([type=time]),#rsheet input[type=time],#rsheet input[type=number]{width:100%;border:0;background:#fbf3f5;border-radius:14px;padding:12px 14px;font:500 16px 'Plus Jakarta Sans',sans-serif;color:var(--ink);box-sizing:border-box}
 #rsheet textarea{resize:vertical;min-height:72px}
 #rsheet input:disabled{opacity:.8;font-weight:700}
-.rgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
-.rgrid label{display:block}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;align-items:end}
+.rgrid label{display:block;min-width:0}
+#rsheet .rgrid input{display:block;width:100%;max-width:100%;height:50px;min-height:50px;margin:0;-webkit-appearance:none;appearance:none;line-height:26px;text-align:left}
+#rsheet input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+#rsheet .rgrid .lbl{display:block}
 #rparsed,#rwarn{margin-top:8px}
 </style>
 <script>
@@ -1090,7 +1093,7 @@ function rowHTML(p,n,i,x){
   if(x&&x.cont)return `<div class="row cont" style="--kc:${kindOf(p).col}"><div class="rowh" style="cursor:default"><span class="num" style="background:${kindOf(p).col};opacity:.45">${n||'•'}</span><span><strong style="color:var(--mute)">↳ ${esc(shortN(p))}</strong><span class="sub">Still going from the ${slabel(x.w.slots[0]).toLowerCase()}</span></span><span></span></div></div>`;
   const o=openRow===p.id;
   return `<div class="row ${o?'open':''}" data-id="${p.id}" style="--kc:${kindOf(p).col}"><button class="rowh" data-tog="${p.id}" aria-expanded="${o}"><span class="num" style="background:${kindOf(p).col}">${n||'•'}</span><span><span class="krow">${kindPill(p)}</span><strong>${esc(p.n)}</strong><span class="sub">${resChip(x)}<span>${esc(p.a)}</span><span class="far">${far(p)}</span>${tixChip(p)}</span></span><span class="chev">›</span></button>
-  <div class="rowb"><p>${esc(p.d)}</p>${x&&x.w.slots.length>1?`<p style="font-size:13.5px;color:var(--pinkink);font-weight:600;margin-top:-6px">${slotsLabel(x.w.slots)}</p>`:''}${x&&x.w.res?`<p class="resline"><b>Reserved ${fmtT(x.w.res.t)}</b>${x.w.res.party?` · party of ${x.w.res.party}`:''}${x.w.res.conf?` · ${esc(x.w.res.conf)}`:''}</p>`:''}${tixLine(p)}<div class="btns">${x&&x.w.res&&x.w.res.link?`<a class="b sm pri" href="${esc(x.w.res.link)}" target="_blank" rel="noopener">Open reservation ↗</a>`:''}${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}${i>0?`<button class="b sm" data-mv="${p.id}">↑ Earlier</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-res="${p.id}">${x&&x.w.res?'Edit reservation':'Add reservation'}</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
+  <div class="rowb"><p>${esc(p.d)}</p>${x&&x.w.slots.length>1?`<p style="font-size:13.5px;color:var(--pinkink);font-weight:600;margin-top:-6px">${slotsLabel(x.w.slots)}</p>`:''}${x&&x.w.res?`<p class="resline"><b>Reserved ${fmtT(x.w.res.t)}</b>${x.w.res.party?` · party of ${x.w.res.party}`:''}${x.w.res.conf?` · ${esc(x.w.res.conf)}`:''}</p>`:''}${tixLine(p)}<div class="btns">${x&&x.w.res&&x.w.res.link?`<a class="b sm pri" href="${esc(x.w.res.link)}" target="_blank" rel="noopener">${/opentable/i.test(x.w.res.link)?'Open in OpenTable':/resy/i.test(x.w.res.link)?'Open in Resy':'Open reservation'} ↗</a>`:''}${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}${i>0?`<button class="b sm" data-mv="${p.id}">↑ Earlier</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-res="${p.id}">${x&&x.w.res?'Edit reservation':'Add reservation'}</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
 }
 function renderItin(refit){
   $('mapholder').appendChild($('mapwrap'));
