@@ -58,8 +58,8 @@ nav.tabs a{text-align:center;text-decoration:none;color:var(--mute);font-weight:
 nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--pink)}
 </style>
 <header class="hero"><div class="wrap">
-  <div class="htop"><span class="hdate">Dec 26 – Jan 1</span><button class="sharebtn" id="sharebtn" type="button">Share</button></div>
-  <h1>Mexico City</h1>
+  <div class="htop"><span class="hdate">¡Vámonos! · Dec 26 – Jan 1</span><button class="sharebtn" id="sharebtn" type="button">Share</button></div>
+  <div class="kicker">Chandler &amp; McKenna take on</div><h1>Mexico City</h1>
   <div class="hsub">ULIV Condesa · Mexicali 83</div>
   <div class="hmeta"><span class="count" id="countdown">Dec 26 – Jan 1</span><span class="sync"><i class="syncdot"></i><span id="sync">Saved on this device</span></span></div>
 </div></header>
@@ -260,10 +260,12 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <div class="wrap page hide" id="nye">
-  <div class="hero">
+  <div class="nyehero">
+    <span class="confetti" aria-hidden="true"></span>
+    <div class="nyetag">Thu, Dec 31 · Año Nuevo</div>
     <h2>New Year’s Eve, CDMX style</h2>
     <p>Your flight home leaves at 8:50 AM on Jan 1, so plan a big night that ends close to home. Pack before you go out, and pre-book your ride to the airport.</p>
-    <div class="big">Leave ULIV 5:15 AM</div>
+    <div class="nyestats"><div><small>Midnight in</small><b id="nyecount">—</b></div><div><small>Airport Uber</small><b>5:15 AM</b></div></div>
   </div>
   <h3 class="sec" style="margin-top:6px">Do you need tickets?</h3>
   <p class="lead">Mostly yes. Bars and restaurants switch to prepaid packages or set menus that night, so walking in is a gamble. The free public events need no tickets but get huge crowds. Distances are from ULIV.</p>
@@ -512,6 +514,36 @@ table{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
 .subnav a{background:#fff;box-shadow:var(--sh)}
 .hero~main h2,.page h2{letter-spacing:-.03em}
 .toast{background:var(--plum)}
+</style>
+<style>
+.kicker{font-size:15px;font-weight:700;margin-top:20px;opacity:.95;letter-spacing:-.01em}
+.hero .kicker+h1{margin-top:2px}
+.days{padding-left:16px;scroll-padding-left:16px}
+.days button.all{width:96px;flex:none;background:#fff;box-shadow:inset 0 0 0 2px #ff3d8b,var(--sh)}
+.days button.all small{color:var(--mute)}
+.days button.all b{font-size:15px;line-height:1.25;color:var(--pinkink);white-space:nowrap;margin:2px 0}
+.days button.all i{color:var(--mute);font-style:normal}
+.days button.all[aria-selected=true]{background:var(--plum);box-shadow:0 6px 16px rgba(36,24,47,.28)}
+.days button.all[aria-selected=true] b{color:#fff}
+.days button.all[aria-selected=true] small,.days button.all[aria-selected=true] i{color:#fff}
+.nyehero{position:relative;overflow:hidden;border-radius:26px;padding:26px 22px 24px;margin:4px 0 26px;color:#fff;
+  background:radial-gradient(120% 90% at 100% 0,#ff3d8b 0,transparent 55%),radial-gradient(90% 80% at 0 100%,#ff8a3d 0,transparent 55%),linear-gradient(160deg,#3a1a63,#6a2378);
+  box-shadow:0 14px 34px rgba(90,30,110,.28)}
+.nyehero .confetti{position:absolute;inset:0;pointer-events:none;opacity:.9;
+  background-image:radial-gradient(circle,#ffd66b 0 2px,transparent 3px),radial-gradient(circle,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle,#7ee0ff 0 2px,transparent 3px),radial-gradient(circle,#ffd66b 0 1.5px,transparent 2.5px);
+  background-size:90px 70px,60px 80px,120px 95px,45px 55px;background-position:10px 6px,35px 30px,70px 15px,5px 40px;
+  -webkit-mask-image:linear-gradient(#000,transparent 75%);mask-image:linear-gradient(#000,transparent 75%)}
+.nyehero>*{position:relative}
+.nyetag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:99px;padding:6px 11px}
+.nyehero h2{color:#fff;font-size:clamp(30px,8vw,42px);line-height:1.02;letter-spacing:-.04em;margin:14px 0 10px;
+  background:linear-gradient(90deg,#fff,#ffe6a3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.nyehero p{color:rgba(255,255,255,.88);font-size:15px;line-height:1.5;max-width:52ch}
+.nyestats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.nyestats div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:12px 14px}
+.nyestats small{display:block;font-size:12px;font-weight:700;opacity:.8}
+.nyestats b{display:block;font-size:22px;font-weight:800;color:#ffd66b;letter-spacing:-.02em;margin-top:2px}
+#nye .sec{margin-top:28px}
+#nye .lead{color:#4b4057}
 </style>
 <script>
 {
@@ -990,7 +1022,7 @@ let curDay='d1',showAll=false,openRow=null,mapOpen=false,tab='itin';
 let target=null;
 const DATE={d1:'Sat, Dec 26',d2:'Sun, Dec 27',d3:'Mon, Dec 28',d4:'Tue, Dec 29',d5:'Wed, Dec 30',d6:'Thu, Dec 31',d7:'Fri, Jan 1'};
 function renderDays(){
-  $('days').innerHTML=`<button class="all" data-k="all" aria-selected="${showAll}"><small>Whole</small><b style="font-size:16px">trip</b><i>&nbsp;</i></button>`+DAYS.map(([k,w,n])=>{const c=dayUniq(k).length;return `<button data-k="${k}" aria-selected="${!showAll&&k===curDay}"><small>${w}</small><b>${n}</b><i>${c?c+' plans':'&nbsp;'}</i></button>`}).join('');
+  $('days').innerHTML=`<button class="all" data-k="all" aria-selected="${showAll}"><small>All 7 days</small><b>Whole Trip</b><i>Overview</i></button>`+DAYS.map(([k,w,n])=>{const c=dayUniq(k).length;return `<button data-k="${k}" aria-selected="${!showAll&&k===curDay}"><small>${w}</small><b>${n}</b><i>${c?c+' plans':'&nbsp;'}</i></button>`}).join('');
 }
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.k});
 function rowHTML(p,n,i,x){
@@ -1174,6 +1206,13 @@ if(api){try{
     },()=>api.status("Offline · saved on this device"));
   });
 }catch(e){api.status("Saved on this device")}}
+
+</script>
+<script>
+(function(){const el=document.getElementById('nyecount');if(!el)return;const T=Date.UTC(2027,0,1,6,0,0);
+function f(){const d=T-Date.now();if(d<=0){el.textContent='¡Feliz Año!';return}
+const D=Math.floor(d/864e5),H=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4);el.textContent=D>0?`${D}d ${H}h`:`${H}h ${M}m`}
+f();setInterval(f,30000)})();
 </script>
 </body>
 </html>
