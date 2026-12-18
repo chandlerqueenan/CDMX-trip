@@ -192,9 +192,9 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--pink)}
   <div class="bbar">
     <div class="tgt hide"><label for="tday">Add to</label><select id="tday" aria-label="Day"></select><select id="tslot" aria-label="Time of day"></select></div>
     <input id="q" type="search" placeholder="Search tacos, bars, museums, Coyoacán…" aria-label="Search ideas">
-    <div class="filters" id="filters"></div>
+    <div class="seg" id="groups" role="tablist" aria-label="Type"></div><div class="toggles" id="toggles"></div>
   </div>
-  <div class="legend" id="legend2" style="margin-top:10px"></div><p class="rc" id="rc" style="margin-top:0"></p>
+  <p class="rc" id="rc" style="margin-top:0"></p>
   <div id="ideas"></div>
   <form class="custom" id="customform">
     <h3>Add your own idea</h3>
@@ -345,6 +345,23 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .opt[aria-pressed=true] small{color:#fff}
 .opt.closed small{color:var(--pinkink)}
 .sheet .foot{display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg{display:flex;gap:4px;overflow-x:auto;background:var(--soft);border-radius:14px;padding:4px;margin-top:10px}
+.seg button{flex:1 0 auto;border:0;background:none;border-radius:10px;padding:8px 10px;font-weight:700;font-size:14px;color:var(--mute);white-space:nowrap}
+.seg button small{margin-left:5px;font-size:11.5px;opacity:.7}
+.seg button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.toggles{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+.toggles button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:0 12px;min-height:34px;font-size:13px;font-weight:600}
+.toggles button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4;color:#3d4150;margin:5px 0 4px}
+.idea.open .desc{display:block}
+.plan4{color:var(--mute);font-size:13.5px;margin:0 0 8px}
+.idea.done{opacity:.55}
+.idea.done strong{text-decoration:none}
+.donebox{margin-top:22px;border-top:2px solid var(--line)}
+.donehead{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;padding:14px 0;font-weight:700;font-size:15px;color:var(--green)}
+.donehead span{color:var(--mute);font-size:13px}
+.none{color:var(--mute);padding:10px 0}
 .conf{margin-top:14px;background:#fff1cc;color:#5c4200;border-radius:12px;padding:10px 12px;font-size:14px}
 .conf b{color:#a05a00}
 .okc{margin-top:14px;background:#eaf7f0;color:#0a7d55;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
@@ -364,7 +381,7 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shtitle"><div class="in">
   <h3 id="shtitle">Add to plan</h3>
   <div class="lbl">Which day?</div><div class="grid7" id="shdays"></div>
-  <div class="lbl">When?</div><div class="grid3" id="shslots"></div>
+  <div class="lbl">When? <span style="font-weight:600">Pick one or more</span></div><div class="grid4" id="shslots"></div>
   <div id="shwarn" style="font-size:14px;color:var(--pinkink);margin-top:10px"></div>
   <div id="shmini"></div>
   <div class="foot"><button class="b" id="shremove" type="button">Remove from plan</button><span class="btns"><button class="b" id="shcancel" type="button">Cancel</button><button class="b pri" id="shsave" type="button">Save</button></span></div>
@@ -483,7 +500,9 @@ const I=[
 ['angelparty','Free street party at the Ángel','holiday','Reforma',19.4270,-99.1677,'Ángel de la Independencia','Last NYE the city threw a free electronic-music party on Reforma at the Ángel, 6 pm to 2 am. The 2026 plan hadn’t been announced as of late November.','A few hours',['NYE','Free'],['d1','d2','d3','d4','d5','d7'],null],
 ['grapes','12 grapes at midnight','holiday','Wherever you are',null,null,'','One grape per chime, one wish each. Red underwear for love, yellow for money.','Midnight',['NYE'],['d1','d2','d3','d4','d5','d7'],['d6','nt',2]]
 ];
-const P=I.map(a=>({id:a[0],n:a[1],c:a[2],a:a[3],lat:a[4],lng:a[5],q:a[6],d:a[7],t:a[8],tags:a[9],closed:a[10],def:a[11]}));
+const KEEP=new Set('casaazul jardin mercoy artes coyoacana teo balloon xochi zocalo luces templo torre bellas ballet moro huequito garibaldi arena sanluis mano limantour mauro handshake carajillo la20 supra toledo castizo fonico angelparty grapes castillo antro barragan angel polanco pujol oncemil panrosetta contramar lardo orinoco farol delvalle atarantados bonvi remolkito fishers califa pmex roma rooftop'.split(' '));
+const P=I.map(a=>({id:a[0],n:a[1],c:a[2],a:a[3],lat:a[4],lng:a[5],q:a[6],d:a[7],t:a[8],tags:a[9],closed:a[10],def:a[11]})).filter(p=>KEEP.has(p.id));
+const tq=P.find(p=>p.id==='teo');if(tq)tq.def=['d3','am',1,['am','pm']];
 const BOOK=[
 ['casa','Casa Azul timed tickets','MXN 320 each. Online only, and late-December slots are scarce.','urg','https://boletos.museofridakahlo.org.mx/en/tickets/museo-frida-kahlo-cdmx'],
 ['nye','NYE spot: Castizo, Supra, Toledo or Fónico','Everything is prepaid or by reservation. See the NYE tab.','urg',null],
@@ -513,10 +532,10 @@ const NIGHTL={arena:'lucha night',sanluis:'salsa night',angeles:'dance-hall nigh
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
 const shortN=p=>p.n.replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,' ').replace(/ at midnight/,'').trim();
 function autoTitle(k){
-  const xs=dayItems(k).map(x=>x.p),nyeP=xs.find(p=>/^NYE/.test(NIGHTL[p.id]||'')),trip=xs.find(p=>TRIPL[p.id]);
+  const xs=dayUniq(k).map(x=>x.p),nyeP=xs.find(p=>/^NYE/.test(NIGHTL[p.id]||'')),trip=xs.find(p=>TRIPL[p.id]);
   const cnt={};xs.forEach(p=>{const a=areaOf(p);if(a&&!NIGHTL[p.id])cnt[a]=(cnt[a]||0)+1});
   const areas=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
-  const night=dayItems(k).filter(x=>x.w.slot==='nt').map(x=>NIGHTL[x.p.id]).find(Boolean);
+  const night=dayItems(k).filter(x=>x.slot==='nt').map(x=>NIGHTL[x.p.id]).find(Boolean);
   let t='';
   if(nyeP)t=NIGHTL[nyeP.id]+(areas[0]?' + '+areas[0]:'');
   else if(trip)t=TRIPL[trip.id]+(night?' + '+night:'');
@@ -529,12 +548,12 @@ function autoTitle(k){
   if(!t)t=k==='d6'?'New Year’s Eve':'Open day, add some plans';
   return cap(t);
 }
-function mixHTML(k){const c={};dayItems(k).forEach(x=>{const q=kindOf(x.p);c[q.k]=(c[q.k]||0)+1});const ks=Object.keys(KINDS).filter(x=>c[x]);return ks.length?`<div class="mix">${ks.map(x=>`<span class="kind" style="--kc:${KINDS[x][1]}">${c[x]} ${KINDS[x][0]}</span>`).join('')}</div>`:''}
+function mixHTML(k){const c={};dayUniq(k).forEach(x=>{const q=kindOf(x.p);c[q.k]=(c[q.k]||0)+1});const ks=Object.keys(KINDS).filter(x=>c[x]);return ks.length?`<div class="mix">${ks.map(x=>`<span class="kind" style="--kc:${KINDS[x][1]}">${c[x]} ${KINDS[x][0]}</span>`).join('')}</div>`:''}
 function autoDesc(k){
-  const its=dayItems(k);if(!its.length)return k==='d7'?'Just the airport run this morning.':'Nothing planned yet. Tap + Add to fill it.';
+  const its=dayUniq(k);if(!its.length)return k==='d7'?'Just the airport run this morning.':'Nothing planned yet. Tap + Add to fill it.';
   const L=a=>a.length===1?a[0]:a.length===2?a[0]+' and '+a[1]:a[0]+', '+a[1]+' and '+(a.length-2===1?a[2]:(a.length-2)+' more');
-  const parts=SLOTS.map(([s])=>{const ns=its.filter(x=>x.w.slot===s).map(x=>shortN(x.p));return ns.length?L(ns)+(s==='am'?' in the morning':s==='pm'?' in the afternoon':' tonight'):''}).filter(Boolean);
-  let d=cap(parts.join(', then '))+'.';
+  const parts=SLOTS.map(([s])=>{const ns=its.filter(x=>x.slot===s&&x.w.slots.length===1).map(x=>shortN(x.p));return ns.length?L(ns)+(s==='am'?' in the morning':s==='pm'?' in the afternoon':' tonight'):''}).filter(Boolean);
+  const multi=its.filter(x=>x.w.slots.length>1).map(x=>shortN(x.p)+(x.w.slots.length===3?' all day':' from '+slabel(x.w.slots[0]).toLowerCase()+' through '+slabel(x.w.slots[x.w.slots.length-1]).toLowerCase()));let d=cap(multi.concat(parts).join(', then '))+'.';
   const ps=its.map(x=>x.p).filter(p=>p.lat!=null),mx=ps.reduce((m,p)=>km(p)>(m?km(m):-1)?p:m,null),tk=its.filter(x=>TIX[x.p.id]).length;
   const bits=[];if(mx)bits.push(km(mx)<1.6?'All walkable from ULIV':'Furthest stop '+far(mx).replace(/ · /,', '));if(tk)bits.push(tk+(tk>1?' need tickets':' needs tickets'));
   return d+(bits.length?' '+bits.join(' · ')+'.':'');
@@ -546,8 +565,11 @@ const uber=p=>'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropof
 const all=()=>P.concat(Object.entries(S.custom).filter(([,v])=>v&&v.n).map(([id,v])=>({id,n:String(v.n).slice(0,80),c:CAT[v.c]?v.c:'mine',a:'Your idea',lat:null,lng:null,q:'',d:'Added by you.',t:'',tags:['Yours'],closed:[],def:null,mine:1})));
 const SRC=p=>p.mine?['Your idea','me']:p.tags.includes('Friend pick')?['Friend suggestion','fr']:['Online suggestion','on'];
 const find=id=>byId[id]||all().find(p=>p.id===id);
-const where=id=>{const o=S.plan[id];if(o)return o.day?o:null;const p=byId[id];return p&&p.def?{day:p.def[0],slot:p.def[1],o:p.def[2]}:null};
-const dayItems=k=>all().map(p=>({p,w:where(p.id)})).filter(x=>x.w&&x.w.day===k).sort((a,b)=>SLOTS.findIndex(s=>s[0]===a.w.slot)-SLOTS.findIndex(s=>s[0]===b.w.slot)||(a.w.o||0)-(b.w.o||0));
+const where=id=>{const o=S.plan[id];let w;if(o){if(!o.day)return null;w=o}else{const p=byId[id];if(!(p&&p.def))return null;w={day:p.def[0],slot:p.def[1],o:p.def[2],slots:p.def[3]}}let sl=(Array.isArray(w.slots)&&w.slots.length?w.slots:[w.slot]).filter(s=>['am','pm','nt'].includes(s));if(!sl.length)sl=['pm'];sl=['am','pm','nt'].filter(s=>sl.includes(s));return {day:w.day,o:w.o,slot:sl[0],slots:sl}};
+const slotsLabel=a=>a.length===3?'All day':a.map(slabel).join(' + ');
+const SORD=s=>['am','pm','nt'].indexOf(s);
+const dayItems=k=>all().map(p=>({p,w:where(p.id)})).filter(x=>x.w&&x.w.day===k).flatMap(x=>x.w.slots.map((s,i)=>({p:x.p,w:x.w,slot:s,cont:i>0}))).sort((a,b)=>SORD(a.slot)-SORD(b.slot)||(a.w.o||0)-(b.w.o||0));
+const dayUniq=k=>dayItems(k).filter(x=>!x.cont);
 const dlabel=k=>{const d=DAYS.find(x=>x[0]===k);return d?d[1]+' '+d[2]:''};
 const slabel=s=>(SLOTS.find(x=>x[0]===s)||['',''])[1];
 let toastT;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)};
@@ -562,7 +584,7 @@ $('picado').innerHTML=Array.from({length:60},(_,i)=>`<path d="M${i*20} 0h20l-10 
 
 
 /* ---------- kinds ---------- */
-const KINDS={E:['Eat','#e8590c'],D:['Drink','#7a3ff0'],S:['See','#2350d8'],X:['Show & events','#d4006f'],W:['Walk around','#0b87b8'],M:['Shop & markets','#0a8f6a'],T:['Day trip','#a0561a'],R:['Chill','#5c6b7a']};
+const KINDS={E:['Eat','#e8590c'],D:['Drink','#7a3ff0'],S:['See','#2350d8'],X:['Show & events','#d4006f'],W:['Walk around','#0b87b8'],M:['Shop & markets','#0a8f6a'],T:['Day trip','#a0561a']};
 const KMAP=`casaazul|S|Museum · Frida’s house
 jardin|W|Plazas & street stalls
 mercoy|E|Market food · tostadas
@@ -642,16 +664,16 @@ unam|S|Campus & murals
 anahuacalli|S|Museum · Diego Rivera
 viveros|R|Park & nursery
 huerto|R|Urban garden
-rooftop|R|Rooftop drinks at home
+rooftop|D|Rooftop drinks at home
 cooking|X|Cooking class
 grapes|X|Midnight tradition
 castizo|X|NYE dinner party
 fonico|E|NYE five-course dinner
 angelparty|X|Free NYE street party`.split('\n').reduce((o,l)=>{const[a,b,c]=l.split('|');o[a]=[b,c];return o},{});
-const CATK={taco:['E','Tacos'],eat:['E','Restaurant'],bar:['D','Bar'],sight:['S','Sight'],night:['X','Night out'],market:['M','Market'],walk:['W','Walk around'],trip:['T','Day trip'],holiday:['X','Holiday event'],chill:['R','Chill'],mine:['R','Your plan']};
-const kindOf=p=>{const m=KMAP[p.id]||CATK[p.c]||['R',''];const K=KINDS[m[0]];return{k:m[0],label:K[0],col:K[1],sub:m[1]}};
+const CATK={taco:['E','Tacos'],eat:['E','Restaurant'],bar:['D','Bar'],sight:['S','Sight'],night:['X','Night out'],market:['M','Market'],walk:['W','Walk around'],trip:['T','Day trip'],holiday:['X','Holiday event'],chill:['S','Chill'],mine:['S','Your idea']};
+const kindOf=p=>{const m=KMAP[p.id]||CATK[p.c]||['S',''];const K=KINDS[m[0]]||KINDS.S;return{k:m[0],label:K[0],col:K[1],sub:m[1]}};
 const kindPill=p=>{const k=kindOf(p);return `<span class="kind" style="--kc:${k.col}">${k.label}</span><span class="ksub">${esc(k.sub)}</span>`};
-{const lg=Object.values(KINDS).map(([n,c])=>`<span style="--kc:${c}"><i></i>${n}</span>`).join('');document.getElementById('legend').innerHTML=lg;document.getElementById('legend2').innerHTML=lg}
+{const lg=Object.values(KINDS).map(([n,c])=>`<span style="--kc:${c}"><i></i>${n}</span>`).join('');document.getElementById('legend').innerHTML=lg;}
 /* ---------- websites ---------- */
 const WEB={
 pujol:['https://pujol.com.mx/','Website'],
@@ -815,29 +837,30 @@ let curDay='d1',showAll=false,openRow=null,mapOpen=false,tab='itin';
 let target=null;
 const DATE={d1:'Sat, Dec 26',d2:'Sun, Dec 27',d3:'Mon, Dec 28',d4:'Tue, Dec 29',d5:'Wed, Dec 30',d6:'Thu, Dec 31',d7:'Fri, Jan 1'};
 function renderDays(){
-  $('days').innerHTML=`<button class="all" data-k="all" aria-selected="${showAll}"><small>Whole</small><b style="font-size:16px">trip</b><i>&nbsp;</i></button>`+DAYS.map(([k,w,n])=>{const c=dayItems(k).length;return `<button data-k="${k}" aria-selected="${!showAll&&k===curDay}"><small>${w}</small><b>${n}</b><i>${c?c+' plans':'&nbsp;'}</i></button>`}).join('');
+  $('days').innerHTML=`<button class="all" data-k="all" aria-selected="${showAll}"><small>Whole</small><b style="font-size:16px">trip</b><i>&nbsp;</i></button>`+DAYS.map(([k,w,n])=>{const c=dayUniq(k).length;return `<button data-k="${k}" aria-selected="${!showAll&&k===curDay}"><small>${w}</small><b>${n}</b><i>${c?c+' plans':'&nbsp;'}</i></button>`}).join('');
 }
 $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.k});
-function rowHTML(p,n,i){
+function rowHTML(p,n,i,x){
+  if(x&&x.cont)return `<div class="row cont" style="--kc:${kindOf(p).col}"><div class="rowh" style="cursor:default"><span class="num" style="background:${kindOf(p).col};opacity:.45">${n||'•'}</span><span><strong style="color:var(--mute)">↳ ${esc(shortN(p))}</strong><span class="sub">Still going from the ${slabel(x.w.slots[0]).toLowerCase()}</span></span><span></span></div></div>`;
   const o=openRow===p.id;
   return `<div class="row ${o?'open':''}" data-id="${p.id}" style="--kc:${kindOf(p).col}"><button class="rowh" data-tog="${p.id}" aria-expanded="${o}"><span class="num" style="background:${kindOf(p).col}">${n||'•'}</span><span><span class="krow">${kindPill(p)}</span><strong>${esc(p.n)}</strong><span class="sub"><span>${esc(p.a)}</span><span class="far">${far(p)}</span>${tixChip(p)}</span></span><span class="chev">›</span></button>
-  <div class="rowb"><p>${esc(p.d)}</p>${tixLine(p)}<div class="btns">${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}${i>0?`<button class="b sm" data-mv="${p.id}">↑ Earlier</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
+  <div class="rowb"><p>${esc(p.d)}</p>${x&&x.w.slots.length>1?`<p style="font-size:13.5px;color:var(--pinkink);font-weight:600;margin-top:-6px">${slotsLabel(x.w.slots)}</p>`:''}${tixLine(p)}<div class="btns">${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}${i>0?`<button class="b sm" data-mv="${p.id}">↑ Earlier</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
 }
 function renderItin(refit){
   $('mapholder').appendChild($('mapwrap'));
   renderDays();
   if(showAll){
-    $('dayview').innerHTML=DAYS.map(([k,w,n,t])=>{const xs=dayItems(k);return `<button class="allday" data-go="${k}"><div class="date">${DATE[k]}</div><h3>${esc(dayTitle(k))}</h3><p class="ddesc" style="margin:-4px 0 8px;font-size:13.5px">${esc(autoDesc(k))}</p><ol>${(FIXED[k]||[]).map(f=>`<li><span>Flight</span>${esc(f[1].split('·')[1]||f[1])}</li>`).join('')}${xs.map(x=>`<li><span>${slabel(x.w.slot)}</span>${esc(x.p.n)} <em style="font-style:normal;color:${kindOf(x.p).col};font-size:12px;font-weight:700">${kindOf(x.p).label}</em></li>`).join('')||(FIXED[k]?'':'<li style="color:var(--mute)">Nothing planned yet</li>')}</ol></button>`}).join('');
+    $('dayview').innerHTML=DAYS.map(([k,w,n,t])=>{const xs=dayUniq(k);return `<button class="allday" data-go="${k}"><div class="date">${DATE[k]}</div><h3>${esc(dayTitle(k))}</h3><p class="ddesc" style="margin:-4px 0 8px;font-size:13.5px">${esc(autoDesc(k))}</p><ol>${(FIXED[k]||[]).map(f=>`<li><span>Flight</span>${esc(f[1].split('·')[1]||f[1])}</li>`).join('')}${xs.map(x=>`<li><span>${x.w.slots.length>1?(x.w.slots.length===3?'All day':slabel(x.slot)+' +'):slabel(x.slot)}</span>${esc(x.p.n)} <em style="font-style:normal;color:${kindOf(x.p).col};font-size:12px;font-weight:700">${kindOf(x.p).label}</em></li>`).join('')||(FIXED[k]?'':'<li style="color:var(--mute)">Nothing planned yet</li>')}</ol></button>`}).join('');
     return;
   }
   const d=DAYS.find(x=>x[0]===curDay),items=dayItems(curDay);
-  let n=0;const num={};items.forEach(x=>{if(x.p.lat!=null)num[x.p.id]=++n});
-  const warns=items.filter(x=>(x.p.closed||[]).includes(curDay)).map(x=>`<li class="warn">${esc(x.p.n)} is usually closed or not running today. Open it and tap Move.</li>`);
+  let n=0;const num={};items.forEach(x=>{if(x.p.lat!=null&&!num[x.p.id])num[x.p.id]=++n});
+  const warns=items.filter(x=>!x.cont).filter(x=>(x.p.closed||[]).includes(curDay)).map(x=>`<li class="warn">${esc(x.p.n)} is usually closed or not running today. Open it and tap Move.</li>`);
   $('dayview').innerHTML=`<div class="dhead"><div style="flex:1"><div class="date">${DATE[curDay]}</div><div id="tbox"><h2>${esc(dayTitle(curDay))}</h2><p class="ddesc">${esc(autoDesc(curDay))}</p>${mixHTML(curDay)}<button class="rename" id="rename">✎ Rename day</button>${customTitle(curDay)?'':'<span class="autotag">Name updates as you plan</span>'}</div></div><a class="b sm pri" href="#build" data-build="1">+ Add</a></div>
   <ul class="notes">${warns.join('')}${(DNOTE[curDay]||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
   <button class="b mapbtn" id="maptog" aria-expanded="${mapOpen}"><span>${mapOpen?'Hide map':'Show map of the day'}</span><span>${mapOpen?'▴':'▾'}</span></button><div id="mapslot"></div>
-  ${SLOTS.map(([s,l])=>{const xs=items.filter(x=>x.w.slot===s),fx=(FIXED[curDay]||[]).filter(f=>f[0]===s);return `<div class="slot"><h3>${l.toUpperCase()}<a href="#build" data-build="1" data-bslot="${s}">+ Add</a></h3>${fx.map(f=>`<div class="row fixed"><div class="rowh" style="cursor:default"><span class="num">✈</span><span><strong>${esc(f[1])}</strong><span class="sub">${esc(f[2])}</span></span><span></span></div></div>`).join('')}${xs.map((x,i)=>rowHTML(x.p,num[x.p.id],i)).join('')}${!xs.length&&!fx.length?`<div class="empty">Nothing yet. <a href="#build" data-build="1" data-bslot="${s}">Find something →</a></div>`:''}</div>`}).join('')}`;
-  if(mapOpen){$('mapslot').appendChild($('mapwrap'));const ps=items.map(x=>x.p);drawMap(curDay==='d1'?[AIR].concat(ps):curDay==='d7'?ps.concat([AIR]):ps,true,refit!==false)}
+  ${SLOTS.map(([s,l])=>{const xs=items.filter(x=>x.slot===s),fx=(FIXED[curDay]||[]).filter(f=>f[0]===s);return `<div class="slot"><h3>${l.toUpperCase()}<a href="#build" data-build="1" data-bslot="${s}">+ Add</a></h3>${fx.map(f=>`<div class="row fixed"><div class="rowh" style="cursor:default"><span class="num">✈</span><span><strong>${esc(f[1])}</strong><span class="sub">${esc(f[2])}</span></span><span></span></div></div>`).join('')}${xs.map((x,i)=>rowHTML(x.p,num[x.p.id],xs.filter(y=>!y.cont).indexOf(x),x)).join('')}${!xs.length&&!fx.length?`<div class="empty">Nothing yet. <a href="#build" data-build="1" data-bslot="${s}">Find something →</a></div>`:''}</div>`}).join('')}`;
+  if(mapOpen){$('mapslot').appendChild($('mapwrap'));const ps=items.filter(x=>!x.cont).map(x=>x.p);drawMap(curDay==='d1'?[AIR].concat(ps):curDay==='d7'?ps.concat([AIR]):ps,true,refit!==false)}
 }
 $('dayview').addEventListener('click',e=>{
   const t=e.target.closest('[data-tog],[data-mv],[data-rm],[data-pin],[data-build],[data-go],#maptog,#rename');if(!t)return;
@@ -852,14 +875,20 @@ $('dayview').addEventListener('click',e=>{
   if(t.dataset.tog){const r=t.closest('.row'),o=!r.classList.contains('open');document.querySelectorAll('#dayview .row.open').forEach(x=>{x.classList.remove('open');x.querySelector('.rowh').setAttribute('aria-expanded','false')});if(o){r.classList.add('open');t.setAttribute('aria-expanded','true')}openRow=o?t.dataset.tog:null;return}
   if(t.dataset.rm){const p=find(t.dataset.rm);put('plan',p.id,{day:null});openRow=null;toast('Removed '+p.n);renderAll(false);return}
   if(t.dataset.pin){mapOpen=true;renderItin(false);mcard(t.dataset.pin);go(fit([find(t.dataset.pin)]));$('mapwrap').scrollIntoView({behavior:'smooth',block:'start'});return}
-  if(t.dataset.mv){const id=t.dataset.mv,w=where(id),xs=dayItems(curDay).filter(x=>x.w.slot===w.slot),i=xs.findIndex(x=>x.p.id===id);if(i<1)return;const ord=xs.map(x=>x.p.id);[ord[i-1],ord[i]]=[ord[i],ord[i-1]];ord.forEach((pid,j)=>put('plan',pid,{day:curDay,slot:w.slot,o:j}));renderAll(false)}
+  if(t.dataset.mv){const id=t.dataset.mv,w=where(id),xs=dayItems(curDay).filter(x=>x.slot===w.slot&&!x.cont),i=xs.findIndex(x=>x.p.id===id);if(i<1)return;const ord=xs.map(x=>x.p.id);[ord[i-1],ord[i]]=[ord[i],ord[i-1]];ord.forEach((pid,j)=>{const ww=where(pid);put('plan',pid,{day:ww.day,slot:ww.slot,slots:ww.slots,o:j})});renderAll(false)}
 });
 
 /* ---------- build ---------- */
 let tDay='d1',tSlot='pm',fil='all',q='',openIdea=null;
-const FILTERS=[['all','All'],['friend','Friend picks','#e6007e'],['online','Online finds','#2547b8'],['near','Walkable'],['tix','Needs tickets'],['star','★ Saved'],...Object.entries(KINDS).map(([k,[n,c]])=>['k'+k,n,c]),['tacos','Tacos only','#e8590c'],['mine','Your ideas']];
-$('filters').innerHTML=FILTERS.map(([k,n,c])=>`<button data-f="${k}" aria-pressed="${k==='all'}">${c?`<span class="dot" style="background:${c}"></span>`:''}${n}</button>`).join('');
-$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fil=b.dataset.f;$('filters').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBuild()});
+const GROUPS=[['all','All'],['food','Food'],['night','Drinks & nights'],['see','See & do'],['trip','Day trips']];
+const groupOf=p=>{const k=kindOf(p).k;return k==='E'?'food':(k==='D'||k==='X')?'night':k==='T'?'trip':'see'};
+const TOG=[['friend','♥ Friend picks'],['near','Walkable from ULIV'],['star','★ Saved']];
+let grp='all';const tog={};let showDone=false;
+$('groups').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;grp=b.dataset.g;renderBuild()});
+$('toggles').innerHTML=TOG.map(([k,n])=>`<button data-t="${k}" aria-pressed="false">${n}</button>`).join('');
+$('toggles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tog[b.dataset.t]=!tog[b.dataset.t];b.setAttribute('aria-pressed',!!tog[b.dataset.t]);renderBuild()});
+const learn=p=>'https://www.google.com/search?q='+encodeURIComponent(shortN(p)+' Mexico City');
+const learnBtn=p=>p.mine?'':`<a class="b sm" href="${learn(p)}" target="_blank" rel="noopener">Learn more ↗</a>`;
 $('tday').innerHTML=DAYS.map(([k,w,n])=>`<option value="${k}">${w} · ${n==='1'?'Jan 1':'Dec '+n}</option>`).join('');
 $('tslot').innerHTML=SLOTS.map(([s,l])=>`<option value="${s}">${l}</option>`).join('');
 $('tday').onchange=e=>{tDay=e.target.value;renderBuild()};
@@ -868,25 +897,27 @@ $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render
 $('ccat').innerHTML=Object.entries(CAT).map(([k,[n]])=>`<option value="${k}" ${k==='mine'?'selected':''}>${n}</option>`).join('');
 $('customform').addEventListener('submit',e=>{e.preventDefault();const n=$('cname').value.trim();if(!n)return;const id='c'+Date.now().toString(36);put('custom',id,{n:n.slice(0,80),c:$('ccat').value});put('plan',id,{day:tDay,slot:tSlot,o:99});$('cname').value='';toast('Added to '+dlabel(tDay)+' · '+slabel(tSlot));renderAll()});
 const isFriend=p=>p.tags.includes('Friend pick');
-function match(p){
-  if(fil==='friend'&&!isFriend(p))return false;
-  if(fil==='online'&&(p.mine||isFriend(p)))return false;
-  if(fil==='near'&&!(km(p)!=null&&km(p)<1.6))return false;
-  if(fil==='tix'&&!TIX[p.id])return false;
-  if(fil==='star'&&!S.stars[p.id])return false;
-  if(fil[0]==='k'&&fil.length===2&&kindOf(p).k!==fil[1])return false;if(fil==='tacos'&&!/Taco/i.test(kindOf(p).sub+' '+p.c))return false;if(fil==='mine'&&!p.mine)return false;
-  if(q&&!(p.n+' '+p.a+' '+p.d+' '+CAT[p.c][0]+' '+kindOf(p).label+' '+kindOf(p).sub+' '+p.tags.join(' ')).toLowerCase().includes(q))return false;
+function match(p,ignoreGroup){
+  if(!ignoreGroup&&grp!=='all'&&groupOf(p)!==grp)return false;
+  if(tog.friend&&!isFriend(p))return false;
+  if(tog.near&&!(km(p)!=null&&km(p)<1.6))return false;
+  if(tog.star&&!S.stars[p.id])return false;
+  if(q&&!(p.n+' '+p.a+' '+p.d+' '+kindOf(p).label+' '+kindOf(p).sub+' '+p.tags.join(' ')).toLowerCase().includes(q))return false;
   return true;
 }
+function ideaRow(p){const w=where(p.id),[sl,sc]=SRC(p),o=openIdea===p.id;
+  return `<div class="idea ${o?'open':''} ${w?'done':''}" style="--kc:${kindOf(p).col}"><div class="ih"><button class="main" data-itog="${p.id}" aria-expanded="${o}"><strong>${esc(p.n)}</strong><span class="krow">${kindPill(p)}</span><span class="desc">${esc(p.d)}</span><span class="sub"><span class="far">${far(p)}</span><span class="chip ${sc}">${sl}</span>${tixChip(p)}</span></button>${w?`<button class="add done" data-add="${p.id}" aria-label="Planned for ${dlabel(w.day)}, tap to move">✓ ${dlabel(w.day)}<br>${slotsLabel(w.slots)}</button>`:`<button class="add" data-qadd="${p.id}" aria-label="Add ${esc(p.n)}">+</button>`}</div>
+  <div class="ib">${p.t?`<p class="plan4">Plan for about ${esc(p.t)}</p>`:''}${tixLine(p)}<div class="btns">${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}<button class="b sm" data-star="${p.id}">${S.stars[p.id]?'★ Saved':'☆ Save'}</button>${p.mine?`<button class="b sm" data-del="${p.id}">Delete</button>`:''}</div></div></div>`}
 function renderBuild(){
-  $('tday').value=tDay;$('tslot').value=tSlot;
-  const list=all().filter(p=>p.id!=='grapes'||fil!=='all'||q).filter(match).sort((a,b)=>(isFriend(b)-isFriend(a))||((km(a)??60)-(km(b)??60)));
-  $('rc').textContent=`${list.length} ideas · tap + to pick a day and time`;
-  $('ideas').innerHTML=list.map(p=>{const w=where(p.id),cl=false,[sl,sc]=SRC(p),o=openIdea===p.id;
-    return `<div class="idea ${o?'open':''}" style="--kc:${kindOf(p).col}"><div class="ih"><button class="main" data-itog="${p.id}" aria-expanded="${o}"><strong>${esc(p.n)}</strong><span class="krow" style="margin-top:3px">${kindPill(p)}</span><span class="sub"><span class="far">${far(p)}</span><span class="chip ${sc}">${sl}</span>${tixChip(p)}${cl?`<span class="chip" style="color:var(--pinkink)">Closed ${dlabel(tDay)}</span>`:''}</span></button>${w?`<button class="add done" data-add="${p.id}" aria-label="Planned for ${dlabel(w.day)}, tap to move">✓ ${dlabel(w.day)}<br>${slabel(w.slot)}</button>`:`<button class="add" data-qadd="${p.id}" aria-label="Add ${esc(p.n)} to ${dlabel(tDay)}">+</button>`}</div>
-    <div class="ib"><p>${esc(p.d)}</p>${p.t?`<p style="color:var(--mute);font-size:13.5px;margin-top:-6px">Plan for about ${esc(p.t)}</p>`:''}${tixLine(p)}<div class="btns">${tixBtn(p)}${webBtns(p)}${linkBtns(p)}<button class="b sm" data-star="${p.id}">${S.stars[p.id]?'★ Saved':'☆ Save'}</button>${p.mine?`<button class="b sm" data-del="${p.id}">Delete</button>`:''}</div></div></div>`}).join('')||'<p style="color:var(--mute)">Nothing matches. Try another word or filter.</p>';
+  const base=all().filter(p=>p.id!=='air');
+  $('groups').innerHTML=GROUPS.map(([k,n])=>{const c=base.filter(p=>!where(p.id)&&match(p,true)&&(k==='all'||groupOf(p)===k)).length;return `<button role="tab" data-g="${k}" aria-selected="${grp===k}">${n}<small>${c}</small></button>`}).join('');
+  const list=base.filter(p=>match(p)).sort((a,b)=>(isFriend(b)-isFriend(a))||((km(a)??60)-(km(b)??60)));
+  const open=list.filter(p=>!where(p.id)),done=list.filter(p=>where(p.id));
+  $('rc').textContent=open.length?`${open.length} ideas to choose from · tap + to add`:'';
+  $('ideas').innerHTML=(open.map(ideaRow).join('')||`<p class="none">${done.length?'You’ve planned everything here.':'Nothing matches. Try another word or tab.'}</p>`)+(done.length?`<div class="donebox"><button class="donehead" id="donetog" aria-expanded="${showDone}">✓ Already in your plan (${done.length})<span>${showDone?'Hide':'Show'}</span></button>${showDone?done.map(ideaRow).join(''):''}</div>`:'');
 }
 $('ideas').addEventListener('click',e=>{
+  if(e.target.closest('#donetog')){showDone=!showDone;renderBuild();return}
   const t=e.target.closest('[data-itog],[data-qadd],[data-star],[data-del]');if(!t)return;
   if(t.dataset.itog){const r=t.closest('.idea'),o=!r.classList.contains('open');document.querySelectorAll('#ideas .idea.open').forEach(x=>x.classList.remove('open'));if(o)r.classList.add('open');t.setAttribute('aria-expanded',o);openIdea=o?t.dataset.itog:null;return}
   if(t.dataset.qadd){openSheet(t.dataset.qadd);return}
@@ -935,32 +966,33 @@ function renderNYE(){
 }
 
 /* ---------- sheet ---------- */
-let shId=null,shDay=null,shSlot=null,lastFocus=null;
+let shId=null,shDay=null,shSlots=['pm'],lastFocus=null;
 function openSheet(id){
-  const p=find(id);if(!p)return;shId=id;const w=where(id);shDay=w?w.day:(tab==='nye'?'d6':tab==='build'?tDay:curDay);shSlot=w?w.slot:(tab==='nye'?'nt':tab==='build'?tSlot:'pm');lastFocus=document.activeElement;
+  const p=find(id);if(!p)return;shId=id;const w=where(id);shDay=w?w.day:(tab==='nye'?'d6':tab==='build'?tDay:curDay);shSlots=w?[...w.slots]:(p.t==='Full day'?['am','pm']:[tab==='nye'?'nt':tab==='build'?tSlot:'pm']);lastFocus=document.activeElement;
   $('shtitle').textContent=(w?'Move ':'Add ')+p.n;$('shremove').classList.toggle('hide',!w);renderSheet();lockScroll(true);$('sheet').classList.add('on');$('sheet').querySelector('.in').scrollTop=0;$('shsave').focus({preventScroll:true});
 }
 function renderSheet(){
   const p=find(shId);
   $('shdays').innerHTML=DAYS.map(([k,w,n])=>`<button class="opt ${(p.closed||[]).includes(k)?'closed':''}" data-k="${k}" aria-pressed="${k===shDay}"><small>${w}</small>${n}${(p.closed||[]).includes(k)?'<small>closed</small>':''}</button>`).join('');
-  $('shslots').innerHTML=SLOTS.map(([s,l])=>`<button class="opt" data-s="${s}" aria-pressed="${s===shSlot}">${l}</button>`).join('');
+  $('shslots').innerHTML=SLOTS.map(([s,l])=>`<button class="opt" data-s="${s}" aria-pressed="${shSlots.includes(s)}">${l}</button>`).join('')+`<button class="opt" data-s="all" aria-pressed="${shSlots.length===3}">All day</button>`;
   $('shwarn').textContent=(p.closed||[]).includes(shDay)?p.n+' is usually closed or not running that day.':'';
   const its=dayItems(shDay).filter(x=>x.p.id!==shId),fx=FIXED[shDay]||[];
-  const inSlot=its.filter(x=>x.w.slot===shSlot),fxSlot=fx.filter(f=>f[0]===shSlot);
+  const confl=shSlots.map(s=>({s,xs:its.filter(x=>x.slot===s&&!x.cont),fs:fx.filter(f=>f[0]===s)})).filter(c=>c.xs.length||c.fs.length);
   const nm=x=>esc(shortN(x.p))+(x.p.t?` <i>${esc(x.p.t)}</i>`:'');
-  $('shmini').innerHTML=`${inSlot.length||fxSlot.length?`<div class="conf"><b>Potential conflict</b> · ${slabel(shSlot)} on ${dlabel(shDay)} already has ${[...fxSlot.map(f=>esc(f[1])),...inSlot.map(nm)].join(', ')}. You can still add it.</div>`:`<div class="okc">${slabel(shSlot)} on ${dlabel(shDay)} is free.</div>`}
-  <div class="mini"><div class="mh">${dlabel(shDay)} · ${esc(dayTitle(shDay))}</div>${SLOTS.map(([s,l])=>{const xs=its.filter(x=>x.w.slot===s),fs=fx.filter(f=>f[0]===s);return `<button class="ms ${s===shSlot?'sel':''}" data-s="${s}"><b>${l}</b><span>${[...fs.map(f=>'✈ '+esc(f[1])),...xs.map(x=>`<em style="--kc:${kindOf(x.p).col}"></em>${nm(x)}`)].join('<br>')||'<span class="free">Free</span>'}${s===shSlot?`<span class="new"><em style="--kc:${kindOf(p).col}"></em>+ ${esc(shortN(p))}</span>`:''}</span></button>`}).join('')}</div>`;
-  $('shmini').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{shSlot=b.dataset.s;renderSheet()});
-  $('shsave').textContent=(where(shId)?'Move to ':'Add to ')+dlabel(shDay)+' · '+slabel(shSlot);
+  $('shmini').innerHTML=`${confl.length?`<div class="conf"><b>Potential conflict</b>${confl.map(c=>`<br>${slabel(c.s)} already has ${[...c.fs.map(f=>esc(f[1])),...c.xs.map(nm)].join(', ')}`).join('')}<br><span style="opacity:.8">You can still add it.</span></div>`:`<div class="okc">${slotsLabel(shSlots)} on ${dlabel(shDay)} is free.</div>`}
+  <div class="mini"><div class="mh">${dlabel(shDay)} · ${esc(dayTitle(shDay))}</div>${SLOTS.map(([s,l])=>{const xs=its.filter(x=>x.slot===s),fs=fx.filter(f=>f[0]===s),on=shSlots.includes(s);return `<button class="ms ${on?'sel':''}" data-s="${s}"><b>${l}</b><span>${[...fs.map(f=>'✈ '+esc(f[1])),...xs.map(x=>`<em style="--kc:${kindOf(x.p).col}"></em>${nm(x)}`)].join('<br>')||'<span class="free">Free</span>'}${on?`<span class="new"><em style="--kc:${kindOf(p).col}"></em>+ ${esc(shortN(p))}</span>`:''}</span></button>`}).join('')}</div>`;
+  const togS=s=>{if(s==='all'){shSlots=shSlots.length===3?['pm']:['am','pm','nt']}else if(shSlots.includes(s)){if(shSlots.length>1)shSlots=shSlots.filter(x=>x!==s)}else shSlots=['am','pm','nt'].filter(x=>x===s||shSlots.includes(x));renderSheet()};
+  $('shmini').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>togS(b.dataset.s));
+  $('shsave').textContent=(where(shId)?'Move to ':'Add to ')+dlabel(shDay)+' · '+slotsLabel(shSlots);
   $('shdays').querySelectorAll('button').forEach(b=>b.onclick=()=>{shDay=b.dataset.k;renderSheet()});
-  $('shslots').querySelectorAll('button').forEach(b=>b.onclick=()=>{shSlot=b.dataset.s;renderSheet()});
+  $('shslots').querySelectorAll('button').forEach(b=>b.onclick=()=>togS(b.dataset.s));
 }
 let lockY=0;function lockScroll(on){const b=document.body;if(on){if(b.classList.contains('locked'))return;lockY=scrollY;b.style.top=-lockY+'px';b.classList.add('locked')}else if(b.classList.contains('locked')){b.classList.remove('locked');b.style.top='';scrollTo(0,lockY)}}
 const closeSheet=()=>{$('sheet').classList.remove('on');lockScroll(false);lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})};
 $('shcancel').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
-$('shsave').onclick=()=>{tDay=shDay;tSlot=shSlot;const n=dayItems(shDay).filter(x=>x.w.slot===shSlot&&x.p.id!==shId).length;put('plan',shId,{day:shDay,slot:shSlot,o:n+1});toast('¡Listo! '+dlabel(shDay)+', '+slabel(shSlot));closeSheet();renderAll()};
+$('shsave').onclick=()=>{tDay=shDay;tSlot=shSlots[0];const n=dayItems(shDay).filter(x=>x.slot===shSlots[0]&&x.p.id!==shId).length;put('plan',shId,{day:shDay,slot:shSlots[0],slots:shSlots,o:n+1});toast('¡Listo! '+dlabel(shDay)+' · '+slotsLabel(shSlots));closeSheet();renderAll()};
 $('shremove').onclick=()=>{put('plan',shId,{day:null});toast('Removed from plan');closeSheet();renderAll()};
 
 
