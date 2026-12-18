@@ -203,6 +203,7 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--pink)}
   <div id="ideas"></div>
   <form class="custom" id="customform">
     <h3>Add your own idea</h3>
+    <button class="b sm resbtn" type="button" data-res="new" style="margin:2px 0 10px">🍽 Add a reservation (paste from Resy)</button>
     <div class="r"><input id="cname" placeholder="e.g. Dinner with Ale’s cousin" aria-label="Idea name" maxlength="80"><select id="ccat" aria-label="Category"></select><button class="b pri" type="submit">Add</button></div>
   </form>
 </main>
@@ -393,6 +394,20 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   <div id="shmini"></div>
   <div class="foot"><button class="b" id="shremove" type="button">Remove from plan</button><span class="btns"><button class="b" id="shcancel" type="button">Cancel</button><button class="b pri" id="shsave" type="button">Save</button></span></div>
 </div></div>
+<div class="sheet" id="rsheet" role="dialog" aria-modal="true" aria-labelledby="rtitle"><div class="in">
+  <h3 id="rtitle">Add a reservation</h3>
+  <div class="lbl">Paste from Resy <span style="font-weight:600">(optional) the confirmation text or email</span></div>
+  <textarea id="rpaste" rows="3" placeholder="e.g. Your reservation at Contramar is confirmed for Tue, Dec 29 at 2:00 PM for 2 guests"></textarea>
+  <div id="rparsed"></div>
+  <div class="lbl">Restaurant or place</div>
+  <input id="rname" list="rlist" placeholder="Start typing, e.g. Contramar" maxlength="80"><datalist id="rlist"></datalist>
+  <div class="lbl">Which day?</div><div class="grid7" id="rdays"></div>
+  <div class="rgrid"><label><span class="lbl">Time</span><input id="rtime" type="time" value="19:30"></label><label><span class="lbl">Party</span><input id="rparty" type="number" min="1" max="20" value="2"></label></div>
+  <div class="lbl">Confirmation # or note <span style="font-weight:600">(optional)</span></div><input id="rconf" placeholder="e.g. Conf #A1B2 · ask for patio" maxlength="80">
+  <div class="lbl">Resy link <span style="font-weight:600">(optional)</span></div><input id="rlink" type="url" placeholder="https://resy.com/..." maxlength="300">
+  <div id="rwarn"></div>
+  <div class="foot"><button class="b" id="rremove" type="button">Remove reservation</button><span class="btns"><button class="b" id="rcancel" type="button">Cancel</button><button class="b pri" id="rsave" type="button">Save</button></span></div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 
 
@@ -568,6 +583,23 @@ table{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
 .hoodd{margin-top:8px;font-size:13px;font-weight:700;color:var(--ink);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .hoodd a{background:var(--grad);color:#fff;text-decoration:none;border-radius:99px;padding:3px 10px;font-size:12.5px}
 </style>
+<style>
+.dhead .dbtns{position:static;display:flex;gap:8px;margin-top:16px}.dhead .dbtns>*{flex:1;justify-content:center;text-align:center;min-height:44px;display:inline-flex;align-items:center}
+.dhead{display:block!important}
+.resbtn{background:#fff;border:1.5px solid #ffc2d9;color:var(--pinkink)}
+.chip.rs{background:var(--plum);color:#fff;font-weight:800}
+.resline{background:#f4effb;border-radius:12px;padding:8px 12px;font-size:14px;color:var(--ink)}
+.resline b{color:#5b3fd1}
+ul.notes li.rs::before{background:#7b5cff}
+ul.notes li.rs b{color:#5b3fd1}
+.mt{color:#5b3fd1}
+#rsheet textarea,#rsheet input:not([type=number]):not([type=time]),#rsheet input[type=time],#rsheet input[type=number]{width:100%;border:0;background:#fbf3f5;border-radius:14px;padding:12px 14px;font:500 16px 'Plus Jakarta Sans',sans-serif;color:var(--ink);box-sizing:border-box}
+#rsheet textarea{resize:vertical;min-height:72px}
+#rsheet input:disabled{opacity:.8;font-weight:700}
+.rgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.rgrid label{display:block}
+#rparsed,#rwarn{margin-top:8px}
+</style>
 <script>
 {
 /* ---------- data ---------- */
@@ -609,6 +641,7 @@ barragan:()=>'Casa Barragán: book online ahead, because tickets aren’t guaran
 contramar:()=>'Contramar: reserve, or arrive right at opening.'};
 function dayNotes(k){
   const its=dayUniq(k).map(x=>x.p),out=[];
+  dayUniq(k).filter(x=>x.w.res).sort((a,b)=>tmin(a.w.res.t)-tmin(b.w.res.t)).forEach(x=>out.push(`<li class="rs"><b>Reservation:</b> ${esc(shortN(x.p))} at ${fmtT(x.w.res.t)}${x.w.res.party?' for '+x.w.res.party:''}${x.w.res.conf?' · '+esc(x.w.res.conf):''}</li>`));
   (DNOTE[k]||[]).forEach(t=>out.push(`<li>${esc(t)}</li>`));
   its.forEach(p=>{const f=INOTE[p.id];if(f)out.push(`<li>${esc(f(k))}</li>`)});
   its.filter(p=>TIX[p.id]&&TIX[p.id][1]).forEach(p=>out.push(`<li class="tk">Tickets for ${esc(shortN(p))}: ${esc(TIX[p.id][0])} · <a href="${TIX[p.id][1]}" target="_blank" rel="noopener">buy ↗</a></li>`));
@@ -619,7 +652,7 @@ const AIR={id:'air',n:'MEX Airport, Terminal 2',c:'chill',a:'Airport',lat:19.423
 const HOME={lat:19.4100,lng:-99.1772};
 const km=p=>{if(!p||p.lat==null)return null;const R=6371,r=Math.PI/180,dl=(p.lat-HOME.lat)*r,dg=(p.lng-HOME.lng)*r,a=Math.sin(dl/2)**2+Math.cos(HOME.lat*r)*Math.cos(p.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(a))*1.25};
 const r5=x=>Math.max(5,Math.round(x/5)*5);
-const far=p=>{const d=km(p);if(d==null)return 'Location varies';if(d<0.15)return 'Home base';if(d<1.6)return (d<1?Math.round(d*10)*100+' m':d.toFixed(1)+' km')+' · '+Math.max(2,Math.round(d*13))+' min walk';return (d<10?d.toFixed(1):Math.round(d))+' km · ~'+(d<20?r5(d*2.6+6):r5(d*1.2+15))+' min Uber'};
+const far=p=>{const d=km(p);if(d==null)return p.mine?(p.q?'Tap Maps for directions':''):'Location varies';if(d<0.15)return 'Home base';if(d<1.6)return (d<1?Math.round(d*10)*100+' m':d.toFixed(1)+' km')+' · '+Math.max(2,Math.round(d*13))+' min walk';return (d<10?d.toFixed(1):Math.round(d))+' km · ~'+(d<20?r5(d*2.6+6):r5(d*1.2+15))+' min Uber'};
 /* idea: id,name,cat,area,lat,lng,mapsQuery,desc,duration,tags,closedDays,defaultPlan */
 const I=[
 ['casaazul','Casa Azul (Frida Kahlo Museum)','sight','Coyoacán',19.3551,-99.1626,'Museo Frida Kahlo, Londres 247, Coyoacán','Frida’s blue house and garden. Tickets are online only, and timed slots sell out.','1.5 h',['Friend pick','Book ahead'],['d3','d7'],['d2','am',1]],
@@ -770,13 +803,18 @@ const saveLocal=()=>{try{localStorage.setItem('cdmx-v2',JSON.stringify(S))}catch
 const put=(col,id,val)=>{S[col][id]=val;saveLocal();if(DB){DB.doc(col+'/'+id).set(val).catch(()=>{})}};
 const gmap=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((p.q||p.n)+', Ciudad de México');
 const uber=p=>'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]='+p.lat+'&dropoff[longitude]='+p.lng+'&dropoff[nickname]='+encodeURIComponent(p.n);
-const all=()=>P.concat(Object.entries(S.custom).filter(([,v])=>v&&v.n).map(([id,v])=>({id,n:String(v.n).slice(0,80),c:CAT[v.c]?v.c:'mine',a:'Your idea',lat:null,lng:null,q:'',d:'Added by you.',t:'',tags:['Yours'],closed:[],def:null,mine:1})));
+const all=()=>P.concat(Object.entries(S.custom).filter(([,v])=>v&&v.n).map(([id,v])=>({id,n:String(v.n).slice(0,80),c:CAT[v.c]?v.c:'mine',a:v.r?'Reservation':'Your idea',lat:null,lng:null,q:v.q||'',d:v.r?'Reservation you added.':'Added by you.',t:'',tags:['Yours'],closed:[],def:null,mine:1})));
 const SRC=p=>p.mine?['Your idea','me']:p.tags.includes('Friend pick')?['Friend suggestion','fr']:['Online suggestion','on'];
 const find=id=>byId[id]||all().find(p=>p.id===id);
-const where=id=>{const o=S.plan[id];let w;if(o){if(!o.day)return null;w=o}else{const p=byId[id];if(!(p&&p.def))return null;w={day:p.def[0],slot:p.def[1],o:p.def[2],slots:p.def[3]}}let sl=(Array.isArray(w.slots)&&w.slots.length?w.slots:[w.slot]).filter(s=>['am','pm','nt'].includes(s));if(!sl.length)sl=['pm'];sl=['am','pm','nt'].filter(s=>sl.includes(s));return {day:w.day,o:w.o,slot:sl[0],slots:sl}};
+const where=id=>{const o=S.plan[id];let w;if(o){if(!o.day)return null;w=o}else{const p=byId[id];if(!(p&&p.def))return null;w={day:p.def[0],slot:p.def[1],o:p.def[2],slots:p.def[3]}}let sl=(Array.isArray(w.slots)&&w.slots.length?w.slots:[w.slot]).filter(s=>['am','pm','nt'].includes(s));if(!sl.length)sl=['pm'];sl=['am','pm','nt'].filter(s=>sl.includes(s));return {day:w.day,o:w.o,slot:sl[0],slots:sl,res:w.res&&w.res.t?w.res:null}};
 const slotsLabel=a=>a.length===3?'All day':a.map(slabel).join(' + ');
 const SORD=s=>['am','pm','nt'].indexOf(s);
-const dayItems=k=>all().map(p=>({p,w:where(p.id)})).filter(x=>x.w&&x.w.day===k).flatMap(x=>x.w.slots.map((s,i)=>({p:x.p,w:x.w,slot:s,cont:i>0}))).sort((a,b)=>SORD(a.slot)-SORD(b.slot)||(a.w.o||0)-(b.w.o||0));
+const dayItems=k=>all().map(p=>({p,w:where(p.id)})).filter(x=>x.w&&x.w.day===k).flatMap(x=>x.w.slots.map((s,i)=>({p:x.p,w:x.w,slot:s,cont:i>0}))).sort((a,b)=>SORD(a.slot)-SORD(b.slot)||tkey(a)-tkey(b));
+const tmin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
+const tkey=x=>{const m=!x.cont&&x.w.res?tmin(x.w.res.t):null;return m!=null?m:({am:540,pm:780,nt:1140}[x.slot])+(x.w.o||0)*40};
+const fmtT=t=>{const m=tmin(t);if(m==null)return '';const h=Math.floor(m/60),mm=m%60;return (h%12||12)+':'+String(mm).padStart(2,'0')+' '+(h<12?'AM':'PM')};
+const slotOfT=t=>{const m=tmin(t);return m==null?null:m<720?'am':m<1020?'pm':'nt'};
+const resChip=x=>x&&!x.cont&&x.w.res?`<span class="chip rs">🕖 ${fmtT(x.w.res.t)}${x.w.res.party?' · '+x.w.res.party+' ppl':''}</span>`:'';
 const dayUniq=k=>dayItems(k).filter(x=>!x.cont);
 const dlabel=k=>{const d=DAYS.find(x=>x[0]===k);return d?d[1]+' '+d[2]:''};
 const slabel=s=>(SLOTS.find(x=>x[0]===s)||['',''])[1];
@@ -1051,26 +1089,27 @@ $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b)l
 function rowHTML(p,n,i,x){
   if(x&&x.cont)return `<div class="row cont" style="--kc:${kindOf(p).col}"><div class="rowh" style="cursor:default"><span class="num" style="background:${kindOf(p).col};opacity:.45">${n||'•'}</span><span><strong style="color:var(--mute)">↳ ${esc(shortN(p))}</strong><span class="sub">Still going from the ${slabel(x.w.slots[0]).toLowerCase()}</span></span><span></span></div></div>`;
   const o=openRow===p.id;
-  return `<div class="row ${o?'open':''}" data-id="${p.id}" style="--kc:${kindOf(p).col}"><button class="rowh" data-tog="${p.id}" aria-expanded="${o}"><span class="num" style="background:${kindOf(p).col}">${n||'•'}</span><span><span class="krow">${kindPill(p)}</span><strong>${esc(p.n)}</strong><span class="sub"><span>${esc(p.a)}</span><span class="far">${far(p)}</span>${tixChip(p)}</span></span><span class="chev">›</span></button>
-  <div class="rowb"><p>${esc(p.d)}</p>${x&&x.w.slots.length>1?`<p style="font-size:13.5px;color:var(--pinkink);font-weight:600;margin-top:-6px">${slotsLabel(x.w.slots)}</p>`:''}${tixLine(p)}<div class="btns">${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}${i>0?`<button class="b sm" data-mv="${p.id}">↑ Earlier</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
+  return `<div class="row ${o?'open':''}" data-id="${p.id}" style="--kc:${kindOf(p).col}"><button class="rowh" data-tog="${p.id}" aria-expanded="${o}"><span class="num" style="background:${kindOf(p).col}">${n||'•'}</span><span><span class="krow">${kindPill(p)}</span><strong>${esc(p.n)}</strong><span class="sub">${resChip(x)}<span>${esc(p.a)}</span><span class="far">${far(p)}</span>${tixChip(p)}</span></span><span class="chev">›</span></button>
+  <div class="rowb"><p>${esc(p.d)}</p>${x&&x.w.slots.length>1?`<p style="font-size:13.5px;color:var(--pinkink);font-weight:600;margin-top:-6px">${slotsLabel(x.w.slots)}</p>`:''}${x&&x.w.res?`<p class="resline"><b>Reserved ${fmtT(x.w.res.t)}</b>${x.w.res.party?` · party of ${x.w.res.party}`:''}${x.w.res.conf?` · ${esc(x.w.res.conf)}`:''}</p>`:''}${tixLine(p)}<div class="btns">${x&&x.w.res&&x.w.res.link?`<a class="b sm pri" href="${esc(x.w.res.link)}" target="_blank" rel="noopener">Open reservation ↗</a>`:''}${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}${i>0?`<button class="b sm" data-mv="${p.id}">↑ Earlier</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-res="${p.id}">${x&&x.w.res?'Edit reservation':'Add reservation'}</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
 }
 function renderItin(refit){
   $('mapholder').appendChild($('mapwrap'));
   renderDays();
   if(showAll){
-    $('dayview').innerHTML=DAYS.map(([k,w,n,t])=>{const xs=dayUniq(k);return `<button class="allday" data-go="${k}"><div class="date">${DATE[k]}</div><h3>${esc(dayTitle(k))}</h3><p class="ddesc" style="margin:-4px 0 8px;font-size:13.5px">${esc(autoDesc(k))}</p><ol>${(FIXED[k]||[]).map(f=>`<li><span>Flight</span>${esc(f[1].split('·')[1]||f[1])}</li>`).join('')}${xs.map(x=>`<li><span>${x.w.slots.length>1?(x.w.slots.length===3?'All day':slabel(x.slot)+' +'):slabel(x.slot)}</span>${esc(x.p.n)} <em style="font-style:normal;color:${kindOf(x.p).col};font-size:12px;font-weight:700">${kindOf(x.p).label}</em></li>`).join('')||(FIXED[k]?'':'<li style="color:var(--mute)">Nothing planned yet</li>')}</ol></button>`}).join('');
+    $('dayview').innerHTML=DAYS.map(([k,w,n,t])=>{const xs=dayUniq(k);return `<button class="allday" data-go="${k}"><div class="date">${DATE[k]}</div><h3>${esc(dayTitle(k))}</h3><p class="ddesc" style="margin:-4px 0 8px;font-size:13.5px">${esc(autoDesc(k))}</p><ol>${(FIXED[k]||[]).map(f=>`<li><span>Flight</span>${esc(f[1].split('·')[1]||f[1])}</li>`).join('')}${xs.map(x=>`<li><span>${x.w.res?fmtT(x.w.res.t):x.w.slots.length>1?(x.w.slots.length===3?'All day':slabel(x.slot)+' +'):slabel(x.slot)}</span>${esc(x.p.n)} <em style="font-style:normal;color:${kindOf(x.p).col};font-size:12px;font-weight:700">${kindOf(x.p).label}</em></li>`).join('')||(FIXED[k]?'':'<li style="color:var(--mute)">Nothing planned yet</li>')}</ol></button>`}).join('');
     return;
   }
   const d=DAYS.find(x=>x[0]===curDay),items=dayItems(curDay);
   let n=0;const num={};items.forEach(x=>{if(x.p.lat!=null&&!num[x.p.id])num[x.p.id]=++n});
   const warns=items.filter(x=>!x.cont).filter(x=>(x.p.closed||[]).includes(curDay)).map(x=>`<li class="warn">${esc(x.p.n)} is usually closed or not running today. Open it and tap Move.</li>`);
-  $('dayview').innerHTML=`<div class="dhead"><div style="flex:1"><div class="date">${DATE[curDay]}</div><div id="tbox"><h2>${esc(dayTitle(curDay))}</h2><p class="ddesc">${esc(autoDesc(curDay))}</p>${mixHTML(curDay)}<button class="rename" id="rename">✎ Rename day</button>${customTitle(curDay)?'':'<span class="autotag">Name updates as you plan</span>'}</div></div><a class="b sm pri" href="#build" data-build="1">+ Add</a></div>
+  $('dayview').innerHTML=`<div class="dhead"><div style="flex:1"><div class="date">${DATE[curDay]}</div><div id="tbox"><h2>${esc(dayTitle(curDay))}</h2><p class="ddesc">${esc(autoDesc(curDay))}</p>${mixHTML(curDay)}<button class="rename" id="rename">✎ Rename day</button>${customTitle(curDay)?'':'<span class="autotag">Name updates as you plan</span>'}</div></div><div class="dbtns"><a class="b sm pri" href="#build" data-build="1">+ Add</a><button class="b sm resbtn" data-res="new">🍽 Reservation</button></div></div>
   <ul class="notes">${warns.join('')}${dayNotes(curDay)}</ul>
   <button class="b mapbtn" id="maptog" aria-expanded="${mapOpen}"><span>${mapOpen?'Hide map':'Show map of the day'}</span><span>${mapOpen?'▴':'▾'}</span></button><div id="mapslot"></div>
   ${SLOTS.map(([s,l])=>{const xs=items.filter(x=>x.slot===s),fx=(FIXED[curDay]||[]).filter(f=>f[0]===s);return `<div class="slot"><h3>${l.toUpperCase()}<a href="#build" data-build="1" data-bslot="${s}">+ Add</a></h3>${fx.map(f=>`<div class="row fixed"><div class="rowh" style="cursor:default"><span class="num">✈</span><span><strong>${esc(f[1])}</strong><span class="sub">${esc(f[2])}</span></span><span></span></div></div>`).join('')}${xs.map((x,i)=>rowHTML(x.p,num[x.p.id],xs.filter(y=>!y.cont).indexOf(x),x)).join('')}${!xs.length&&!fx.length?`<div class="empty">Nothing yet. <a href="#build" data-build="1" data-bslot="${s}">Find something →</a></div>`:''}</div>`}).join('')}`;
   if(mapOpen){$('mapslot').appendChild($('mapwrap'));const ps=items.filter(x=>!x.cont).map(x=>x.p);drawMap(curDay==='d1'?[AIR].concat(ps):curDay==='d7'?ps.concat([AIR]):ps,true,refit!==false)}
 }
 $('dayview').addEventListener('click',e=>{
+  if(e.target.closest('[data-res]')){const r=e.target.closest('[data-res]').dataset.res;openRes(r==='new'?null:r);return}
   const t=e.target.closest('[data-tog],[data-mv],[data-rm],[data-pin],[data-build],[data-go],#maptog,#rename');if(!t)return;
   if(t.id==='rename'){const cur=dayTitle(curDay);$('tbox').innerHTML=`<form id="tform" class="tform"><input id="tinput" maxlength="60" aria-label="Day name" value="${esc(cur)}"><button class="b sm pri" type="submit">Save</button><button class="b sm" type="button" id="tcancel">Cancel</button><button class="b sm" type="button" id="treset">Use automatic name</button></form>`;const inp=$('tinput');inp.focus();inp.select();
     const done=v=>{put('days',curDay,{t:v});toast(v?'Renamed to '+v:'Back to automatic names');renderItin(false)};
@@ -1103,6 +1142,7 @@ $('tday').onchange=e=>{tDay=e.target.value;renderBuild()};
 $('tslot').onchange=e=>{tSlot=e.target.value;renderBuild()};
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();renderBuild()});
 $('ccat').innerHTML=Object.entries(CAT).map(([k,[n]])=>`<option value="${k}" ${k==='mine'?'selected':''}>${n}</option>`).join('');
+$('customform').addEventListener('click',e=>{if(e.target.closest('[data-res]'))openRes(null)});
 $('customform').addEventListener('submit',e=>{e.preventDefault();const n=$('cname').value.trim();if(!n)return;const id='c'+Date.now().toString(36);put('custom',id,{n:n.slice(0,80),c:$('ccat').value});put('plan',id,{day:tDay,slot:tSlot,o:99});$('cname').value='';toast('Added to '+dlabel(tDay)+' · '+slabel(tSlot));renderAll()});
 const isFriend=p=>p.tags.includes('Friend pick');
 function match(p,ignoreGroup){
@@ -1211,7 +1251,7 @@ function renderSheet(){
   $('shwarn').textContent=(p.closed||[]).includes(shDay)?p.n+' is usually closed or not running that day.':'';
   const its=dayItems(shDay).filter(x=>x.p.id!==shId),fx=FIXED[shDay]||[];
   const confl=shSlots.map(s=>({s,xs:its.filter(x=>x.slot===s&&!x.cont),fs:fx.filter(f=>f[0]===s)})).filter(c=>c.xs.length||c.fs.length);
-  const nm=x=>esc(shortN(x.p))+(x.p.t?` <i>${esc(x.p.t)}</i>`:'');
+  const nm=x=>(x.w.res&&!x.cont?`<b class="mt">${fmtT(x.w.res.t)}</b> `:'')+esc(shortN(x.p))+(x.p.t?` <i>${esc(x.p.t)}</i>`:'');
   $('shmini').innerHTML=`${confl.length?`<div class="conf"><b>Potential conflict</b>${confl.map(c=>`<br>${slabel(c.s)} already has ${[...c.fs.map(f=>esc(f[1])),...c.xs.map(nm)].join(', ')}`).join('')}<br><span style="opacity:.8">You can still add it.</span></div>`:`<div class="okc">${slotsLabel(shSlots)} on ${dlabel(shDay)} is free.</div>`}
   <div class="mini"><div class="mh">${dlabel(shDay)} · ${esc(dayTitle(shDay))}</div>${SLOTS.map(([s,l])=>{const xs=its.filter(x=>x.slot===s),fs=fx.filter(f=>f[0]===s),on=shSlots.includes(s);return `<button class="ms ${on?'sel':''}" data-s="${s}"><b>${l}</b><span>${[...fs.map(f=>'✈ '+esc(f[1])),...xs.map(x=>`<em style="--kc:${kindOf(x.p).col}"></em>${nm(x)}`)].join('<br>')||'<span class="free">Free</span>'}${on?`<span class="new"><em style="--kc:${kindOf(p).col}"></em>+ ${esc(shortN(p))}</span>`:''}</span></button>`}).join('')}</div>`;
   const togS=s=>{if(s==='all'){shSlots=shSlots.length===3?['pm']:['am','pm','nt']}else if(shSlots.includes(s)){if(shSlots.length>1)shSlots=shSlots.filter(x=>x!==s)}else shSlots=['am','pm','nt'].filter(x=>x===s||shSlots.includes(x));renderSheet()};
@@ -1225,10 +1265,65 @@ const closeSheet=()=>{$('sheet').classList.remove('on');lockScroll(false);lastFo
 $('shcancel').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
-$('shsave').onclick=()=>{tDay=shDay;tSlot=shSlots[0];const n=dayItems(shDay).filter(x=>x.slot===shSlots[0]&&x.p.id!==shId).length;put('plan',shId,{day:shDay,slot:shSlots[0],slots:shSlots,o:n+1});toast('¡Listo! '+dlabel(shDay)+' · '+slotsLabel(shSlots));closeSheet();renderAll()};
+$('shsave').onclick=()=>{tDay=shDay;tSlot=shSlots[0];const n=dayItems(shDay).filter(x=>x.slot===shSlots[0]&&x.p.id!==shId).length;const ow=where(shId),keep=ow&&ow.res&&ow.day===shDay&&shSlots.includes(slotOfT(ow.res.t));put('plan',shId,{day:shDay,slot:shSlots[0],slots:shSlots,o:n+1,...(keep?{res:ow.res}:{})});toast('¡Listo! '+dlabel(shDay)+' · '+slotsLabel(shSlots));closeSheet();renderAll()};
 $('shremove').onclick=()=>{put('plan',shId,{day:null});toast('Removed from plan');closeSheet();renderAll()};
 
 
+/* ---------- reservations ---------- */
+let rId=null,rDay='d1';
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const MON={dec:'d',december:'d',dic:'d',diciembre:'d',jan:'j',january:'j',ene:'j',enero:'j'};
+function parseResy(txt){
+  const o={},t=String(txt||''),n=norm(t);
+  let m=/\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m\b/i.exec(t);
+  if(m){let h=+m[1]%12;if(/p/i.test(m[3]))h+=12;o.t=String(h).padStart(2,'0')+':'+(m[2]||'00')}else if(m=/\b([01]?\d|2[0-3]):([0-5]\d)\b/.exec(t))o.t=m[1].padStart(2,'0')+':'+m[2];
+  m=/\b(dec(?:ember)?|dic(?:iembre)?|jan(?:uary)?|ene(?:ro)?)\.?\s+(\d{1,2})\b/.exec(n)||/\b(\d{1,2})\s+(?:de\s+)?(dec(?:ember)?|dic(?:iembre)?|jan(?:uary)?|ene(?:ro)?)\b/.exec(n);
+  if(m){const mo=MON[isNaN(m[1])?m[1]:m[2]],d=+(isNaN(m[1])?m[2]:m[1]);const k=mo==='j'&&d===1?'d7':mo==='d'&&d>=26&&d<=31?'d'+(d-25):null;if(k)o.day=k}
+  if(!o.day){m=/\b(sat|sun|mon|tue|wed|thu|fri)/.exec(n);if(m)o.day={sat:'d1',sun:'d2',mon:'d3',tue:'d4',wed:'d5',thu:'d6',fri:'d7'}[m[1]]}
+  m=/(?:party of|for|table for)\s*(\d{1,2})\b(?!\s*:)/i.exec(t)||/\b(\d{1,2})\s*(?:guests?|people|persons?|personas|pax|ppl)\b/i.exec(t);if(m)o.party=+m[1];
+  m=/https?:\/\/\S+/.exec(t);if(m)o.link=m[0].replace(/[).,]+$/,'');
+  m=/(?:confirmation(?:\s*(?:#|number|no\.?|code))?|conf\.?\s*(?:#|number|no\.?|code|:))\s*:?\s*#?\s*([A-Z0-9-]*\d[A-Z0-9-]*)/i.exec(t);if(m&&m[1].length>=4)o.conf='Conf #'+m[1];
+  const hit=all().filter(p=>p.id!=='air').map(p=>[p,norm(shortN(p))]).filter(([,k])=>k.length>3&&n.includes(k)).sort((a,b)=>b[1].length-a[1].length)[0];
+  if(hit)o.name=hit[0].n;else{m=/(?:reservation|booking|table|reserva(?:ción)?)\s+(?:at|en|for you at)\s+([^\n,.!]+?)(?:\s+(?:is|for|on|has|el|para)\b|[\n,.!]|$)/i.exec(t);if(m)o.name=m[1].trim()}
+  return o;
+}
+function rRender(){
+  $('rdays').innerHTML=DAYS.map(([k,w,n])=>`<button class="opt" data-k="${k}" aria-pressed="${k===rDay}"><small>${w}</small>${n}</button>`).join('');
+  $('rdays').querySelectorAll('button').forEach(b=>b.onclick=()=>{rDay=b.dataset.k;rRender()});
+  const t=$('rtime').value,its=dayUniq(rDay).filter(x=>x.p.id!==rId&&x.w.res),near=its.filter(x=>Math.abs(tmin(x.w.res.t)-tmin(t))<90);
+  $('rwarn').innerHTML=t?(near.length?`<div class="conf"><b>Potential conflict</b><br>${near.map(x=>esc(shortN(x.p))+' at '+fmtT(x.w.res.t)).join(', ')} is within 90 minutes.</div>`:`<div class="okc">Goes in ${dlabel(rDay)} · ${slabel(slotOfT(t))} at ${fmtT(t)}.</div>`):'';
+}
+function openRes(id){
+  rId=id;const p=id&&find(id),w=id&&where(id),r=(w&&w.res)||{};
+  rDay=w?w.day:(tab==='itin'&&!showAll?curDay:tDay);
+  $('rtitle').textContent=p?(w&&w.res?'Edit reservation':'Add reservation time'):'Add a reservation';
+  $('rpaste').value='';$('rparsed').innerHTML='';
+  $('rname').value=p?p.n:'';$('rname').disabled=!!p;
+  $('rtime').value=r.t||(p&&w&&w.slot==='am'?'10:00':p&&w&&w.slot==='pm'?'14:00':'19:30');$('rparty').value=r.party||2;$('rconf').value=r.conf||'';$('rlink').value=r.link||'';
+  $('rremove').classList.toggle('hide',!(w&&w.res));
+  $('rlist').innerHTML=all().filter(x=>kindOf(x).k==='E'||kindOf(x).k==='D'||kindOf(x).k==='X').map(x=>`<option value="${esc(x.n)}">`).join('');
+  rRender();lastFocus=document.activeElement;lockScroll(true);$('rsheet').classList.add('on');$('rsheet').querySelector('.in').scrollTop=0;
+}
+$('rpaste').addEventListener('input',()=>{const o=parseResy($('rpaste').value),got=[];
+  if(o.name&&!rId){$('rname').value=o.name;got.push(o.name)}if(o.day){rDay=o.day;got.push(dlabel(o.day))}if(o.t){$('rtime').value=o.t;got.push(fmtT(o.t))}if(o.party){$('rparty').value=o.party;got.push(o.party+' people')}if(o.conf){$('rconf').value=o.conf;got.push(o.conf)}if(o.link){$('rlink').value=o.link;got.push('link')}
+  $('rparsed').innerHTML=$('rpaste').value.trim()?(got.length?`<div class="okc">Filled in: ${esc(got.join(' · '))}. Check it below.</div>`:`<div class="conf">Couldn’t read that. Fill it in below.</div>`):'';rRender()});
+$('rtime').addEventListener('input',rRender);
+const closeRes=()=>{$('rsheet').classList.remove('on');lockScroll(false);lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})};
+$('rcancel').onclick=closeRes;$('rsheet').addEventListener('click',e=>{if(e.target.id==='rsheet')closeRes()});
+$('rremove').onclick=()=>{const w=where(rId);if(w){const{res,...rest}=S.plan[rId]||{day:w.day,slot:w.slot,slots:w.slots,o:w.o};put('plan',rId,{...rest,day:w.day,slot:w.slot,slots:w.slots,o:w.o})}toast('Reservation removed');closeRes();renderAll()};
+$('rsave').onclick=()=>{
+  const t=$('rtime').value;if(!t){$('rtime').focus();return}
+  let id=rId;
+  if(!id){const nm=$('rname').value.trim();if(!nm){$('rname').focus();return}
+    const ex=all().find(p=>norm(p.n)===norm(nm)||norm(shortN(p))===norm(nm));
+    if(ex)id=ex.id;else{id='c'+Date.now().toString(36);put('custom',id,{n:nm.slice(0,80),c:'eat',r:1,q:nm.slice(0,80)})}}
+  const link=$('rlink').value.trim();
+  const res={t,party:Math.max(1,Math.min(20,+$('rparty').value||2)),conf:$('rconf').value.trim().slice(0,80),link:/^https?:\/\//.test(link)?link.slice(0,300):''};
+  const w=where(id),sl=slotOfT(t),slots=w&&w.day===rDay&&w.slots.length>1&&w.slots.includes(sl)?w.slots:[sl];
+  put('plan',id,{day:rDay,slot:slots[0],slots,o:w?w.o||1:9,res});
+  tDay=rDay;toast('Reserved · '+dlabel(rDay)+' at '+fmtT(t));closeRes();
+  if(tab==='itin'&&!showAll){curDay=rDay;location.hash='#'+rDay}renderAll();
+};
 /* ---------- shared sync (Firebase) ---------- */
 window.TRIP_API={S,setDB:d=>{DB=d},merge:(col,next)=>{S[col]={...S[col],...next};saveLocal();renderAll(false)},status:t=>{$('sync').textContent=t;const d=document.querySelector('.syncdot');if(d){d.style.background=/Synced/.test(t)?'#5dffb0':'#fff';d.style.opacity=/Synced/.test(t)?1:.6}}};
 $('sharebtn').onclick=async()=>{const u=location.href.split('#')[0];try{if(navigator.share){await navigator.share({title:'CDMX Trip',url:u});return}}catch(e){return}try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(e){toast(u)}};
