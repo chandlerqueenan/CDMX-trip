@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CDMX Trip">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#14161b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -37,6 +37,8 @@ button{cursor:pointer}
 .far{color:var(--green);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
+
 </head>
 <body>
 
@@ -55,10 +57,9 @@ nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 nav.tabs a{text-align:center;text-decoration:none;color:var(--mute);font-weight:700;font-size:15px;padding:14px 4px 11px;border-bottom:3px solid transparent}
 nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--pink)}
 </style>
-<svg class="picado" viewBox="0 0 1200 14" preserveAspectRatio="none" aria-hidden="true"><g id="picado"></g></svg>
-<header><div class="wrap">
-  <div class="top"><h1>¡Vámonos a <span>CDMX</span>!</h1><span class="hright"><button class="sharebtn" id="sharebtn" type="button">Share</button><span class="count" id="countdown">Dec 26 – Jan 1</span></span></div>
-  <div class="meta">ULIV Condesa, Mexicali 83 · <span id="sync">Saved on this device</span></div>
+<header class="hero"><div class="wrap">
+  <div class="hrow"><img class="logo" src="logo-256.png" alt="" width="56" height="56"><div class="htxt"><div class="hdate">Dec 26 – Jan 1 · ULIV Condesa</div><h1>Mexico City</h1></div><button class="sharebtn" id="sharebtn" type="button" aria-label="Share">Share</button></div>
+  <div class="hmeta"><span class="count" id="countdown">Dec 26 – Jan 1</span><span class="syncdot"></span><span id="sync">Saved on this device</span></div>
 </div></header>
 <nav class="tabs" aria-label="Sections"><div class="wrap">
   <a href="#d1" data-tab="itin">Itinerary</a><a href="#build" data-tab="build">Build</a><a href="#nye" data-tab="nye">NYE</a><a href="#info" data-tab="info">Trip info</a>
@@ -389,6 +390,76 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <div class="toast" id="toast" role="status"></div>
 
 
+<style>
+/* ===== sharper design layer ===== */
+html:root{--page:#f2f0eb;--card:#fff;--line:#e6e3dc;--soft:#f2f0eb;--ink:#14161b;--mute:#6a6e7a;--shadow:0 1px 2px rgba(20,22,27,.05),0 2px 8px rgba(20,22,27,.04)}
+body{background:var(--page)}
+h1,h2,h3{letter-spacing:-.015em}
+.hero{background:#14161b;color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 18px}
+.hrow{display:flex;align-items:center;gap:14px}
+.logo{width:56px;height:56px;border-radius:14px;background:#fff;flex:none;object-fit:cover}
+.htxt{flex:1}
+.hdate{font-size:13px;font-weight:600;color:#a9adb8}
+.hero h1{font:800 clamp(30px,7vw,40px)/1.02 Rubik,system-ui,sans-serif;color:#fff;margin-top:2px}
+.hero .sharebtn{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:99px;height:36px;padding:0 16px;font-weight:700;font-size:14px}
+.hmeta{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:#a9adb8}
+.hmeta .count{background:var(--pink);color:#fff;border-radius:99px;padding:5px 12px;font-weight:700;font-size:13px}
+.syncdot{width:7px;height:7px;border-radius:50%;background:#a9adb8;margin-left:4px}
+nav.tabs{background:#fff;border-bottom:0;box-shadow:0 1px 0 var(--line),0 4px 12px rgba(20,22,27,.04)}
+nav.tabs a{font-size:14.5px;padding:15px 4px 12px}
+.page{padding-top:18px}
+/* day picker */
+.days{padding-top:2px}
+.days button{background:#fff;box-shadow:var(--shadow);border:1px solid transparent;width:62px;padding:9px 0}
+.days button.all{background:#fff}
+.days button[aria-selected=true]{background:var(--ink);color:#fff}
+.days button i{color:var(--pink)}
+.legend{margin:4px 0 14px}
+/* day header card */
+.dhead{background:#fff;border-radius:18px;padding:18px;box-shadow:var(--shadow);margin:4px 0 0}
+.dhead>a{top:16px;right:16px}
+.notes{background:#fff;border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);margin-top:10px}
+.notes:empty{display:none}
+.mapbtn{background:#fff;border:0;box-shadow:var(--shadow);border-radius:14px;min-height:48px;margin-top:10px}
+/* slots + stop cards */
+.slot{margin-top:24px}
+.slot>h3{font:800 12px Inter,sans-serif;letter-spacing:.04em;color:var(--ink);margin:0 2px 8px}
+.slot>h3 a{font-weight:700;letter-spacing:0;font-size:13px}
+.row{background:#fff;border-top:0;border-radius:14px;box-shadow:var(--shadow);margin-bottom:8px;overflow:hidden}
+.row[style] .rowh,.row[style] .rowb{border-left-width:5px}
+.rowh{padding:14px 14px 14px 12px}
+.row[style] .rowb{padding:0 14px 16px 54px}
+.row.cont{background:transparent;box-shadow:none;border:1.5px dashed var(--line)}
+.row.fixed{background:#14161b}
+.row.fixed strong{color:#fff}.row.fixed .sub{color:#a9adb8}.row.fixed .num{background:var(--pink)}
+.empty{background:transparent;border:1.5px dashed #d9d5cc;border-radius:14px;padding:14px;text-align:center}
+.allday{border:0;box-shadow:var(--shadow);border-radius:18px}
+/* build */
+.bbar{background:var(--page);border-bottom:0;padding-top:12px}
+#q{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.seg{background:#e6e3dc}
+.toggles button{border-color:var(--line)}
+.idea{background:#fff;border-bottom:0;border-radius:14px;box-shadow:var(--shadow);margin-bottom:8px;overflow:hidden}
+.idea .ih,.idea .ib{border-left-width:5px;padding-right:12px}
+.idea .ih{padding-top:14px;padding-bottom:14px}
+.idea.done{opacity:1;background:#faf9f6;box-shadow:none;border:1px solid var(--line)}
+.idea.done strong,.idea.done .desc{color:#8b8f99}
+.idea.done .kind{opacity:.55}
+.donebox{border-top:0;margin-top:26px}
+.donehead{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:8px}
+.custom{background:#fff;border:0;box-shadow:var(--shadow)}
+.rc{margin:14px 2px 8px}
+/* info + nye */
+.tip{background:#fff;box-shadow:var(--shadow)}
+.fl{background:#fff;border:0;box-shadow:var(--shadow)}
+#booklist{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:2px 16px}
+#booklist .check:first-child{border-top:0}
+.opt2{background:#fff;border:0;box-shadow:var(--shadow)}
+.trad div{background:#fff;box-shadow:var(--shadow)}
+table{background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.subnav a{background:#fff;box-shadow:var(--shadow)}
+.hero~nav .wrap{max-width:860px}
+</style>
 <script>
 {
 /* ---------- data ---------- */
@@ -580,7 +651,7 @@ const today=new Date();today.setHours(0,0,0,0);
 const dd=Math.round((new Date(2026,11,26)-today)/864e5);
 $('countdown').textContent=dd>1?dd+' days to go':dd===1?'Tomorrow!':today<=new Date(2027,0,1)?'¡Estamos aquí!':'Trip complete';
 const pc=['#e6007e','#ffb400','#0aa37a','#2350d8','#7a3ff0','#f06a0f'];
-$('picado').innerHTML=Array.from({length:60},(_,i)=>`<path d="M${i*20} 0h20l-10 16z" fill="${pc[i%6]}"/>`).join('');
+if($('picado'))$('picado').innerHTML=Array.from({length:60},(_,i)=>`<path d="M${i*20} 0h20l-10 16z" fill="${pc[i%6]}"/>`).join('');
 
 
 /* ---------- kinds ---------- */
@@ -997,7 +1068,7 @@ $('shremove').onclick=()=>{put('plan',shId,{day:null});toast('Removed from plan'
 
 
 /* ---------- shared sync (Firebase) ---------- */
-window.TRIP_API={S,setDB:d=>{DB=d},merge:(col,next)=>{S[col]={...S[col],...next};saveLocal();renderAll(false)},status:t=>{$('sync').textContent=t}};
+window.TRIP_API={S,setDB:d=>{DB=d},merge:(col,next)=>{S[col]={...S[col],...next};saveLocal();renderAll(false)},status:t=>{$('sync').textContent=t;const d=document.querySelector('.syncdot');if(d)d.style.background=/Synced/.test(t)?'#3ccf7d':'#a9adb8'}};
 $('sharebtn').onclick=async()=>{const u=location.href.split('#')[0];try{if(navigator.share){await navigator.share({title:'CDMX Trip',url:u});return}}catch(e){return}try{await navigator.clipboard.writeText(u);toast('Link copied')}catch(e){toast(u)}};
 }
 </script>
