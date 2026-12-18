@@ -603,6 +603,18 @@ ul.notes li.rs b{color:#5b3fd1}
 #rsheet .rgrid .lbl{display:block}
 #rparsed,#rwarn{margin-top:8px}
 </style>
+<style>
+*{-webkit-tap-highlight-color:transparent}
+.row{position:relative}
+.row:not(.fixed):not(.cont) .rowh{padding-right:48px}
+.row .chev{display:none}
+.grip{position:absolute;top:10px;right:8px;width:38px;height:38px;display:grid;place-items:center;font-size:20px;line-height:1;color:#c3b5c9;border-radius:12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.grip:active{background:#fbf1f3;color:var(--pinkink)}
+.row.dragging{opacity:.25}
+.row.ghost{box-shadow:0 18px 40px rgba(120,40,80,.25)!important;transform:scale(1.02) rotate(-.6deg);opacity:.97}
+.dropline{height:6px;border-radius:99px;background:var(--grad);margin:4px 8px 12px;box-shadow:0 0 0 4px rgba(255,61,139,.12)}
+body.dragmode{user-select:none;-webkit-user-select:none}
+</style>
 <script>
 {
 /* ---------- data ---------- */
@@ -814,7 +826,7 @@ const slotsLabel=a=>a.length===3?'All day':a.map(slabel).join(' + ');
 const SORD=s=>['am','pm','nt'].indexOf(s);
 const dayItems=k=>all().map(p=>({p,w:where(p.id)})).filter(x=>x.w&&x.w.day===k).flatMap(x=>x.w.slots.map((s,i)=>({p:x.p,w:x.w,slot:s,cont:i>0}))).sort((a,b)=>SORD(a.slot)-SORD(b.slot)||tkey(a)-tkey(b));
 const tmin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
-const tkey=x=>{const m=!x.cont&&x.w.res?tmin(x.w.res.t):null;return m!=null?m:({am:540,pm:780,nt:1140}[x.slot])+(x.w.o||0)*40};
+const tkey=x=>x.w.o||0;
 const fmtT=t=>{const m=tmin(t);if(m==null)return '';const h=Math.floor(m/60),mm=m%60;return (h%12||12)+':'+String(mm).padStart(2,'0')+' '+(h<12?'AM':'PM')};
 const slotOfT=t=>{const m=tmin(t);return m==null?null:m<720?'am':m<1020?'pm':'nt'};
 const resChip=x=>x&&!x.cont&&x.w.res?`<span class="chip rs">🕖 ${fmtT(x.w.res.t)}${x.w.res.party?' · '+x.w.res.party+' ppl':''}</span>`:'';
@@ -1092,8 +1104,8 @@ $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b)l
 function rowHTML(p,n,i,x){
   if(x&&x.cont)return `<div class="row cont" style="--kc:${kindOf(p).col}"><div class="rowh" style="cursor:default"><span class="num" style="background:${kindOf(p).col};opacity:.45">${n||'•'}</span><span><strong style="color:var(--mute)">↳ ${esc(shortN(p))}</strong><span class="sub">Still going from the ${slabel(x.w.slots[0]).toLowerCase()}</span></span><span></span></div></div>`;
   const o=openRow===p.id;
-  return `<div class="row ${o?'open':''}" data-id="${p.id}" style="--kc:${kindOf(p).col}"><button class="rowh" data-tog="${p.id}" aria-expanded="${o}"><span class="num" style="background:${kindOf(p).col}">${n||'•'}</span><span><span class="krow">${kindPill(p)}</span><strong>${esc(p.n)}</strong><span class="sub">${resChip(x)}<span>${esc(p.a)}</span><span class="far">${far(p)}</span>${tixChip(p)}</span></span><span class="chev">›</span></button>
-  <div class="rowb"><p>${esc(p.d)}</p>${x&&x.w.slots.length>1?`<p style="font-size:13.5px;color:var(--pinkink);font-weight:600;margin-top:-6px">${slotsLabel(x.w.slots)}</p>`:''}${x&&x.w.res?`<p class="resline"><b>Reserved ${fmtT(x.w.res.t)}</b>${x.w.res.party?` · party of ${x.w.res.party}`:''}${x.w.res.conf?` · ${esc(x.w.res.conf)}`:''}</p>`:''}${tixLine(p)}<div class="btns">${x&&x.w.res&&x.w.res.link?`<a class="b sm pri" href="${esc(x.w.res.link)}" target="_blank" rel="noopener">${/opentable/i.test(x.w.res.link)?'Open in OpenTable':/resy/i.test(x.w.res.link)?'Open in Resy':'Open reservation'} ↗</a>`:''}${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}${i>0?`<button class="b sm" data-mv="${p.id}">↑ Earlier</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-res="${p.id}">${x&&x.w.res?'Edit reservation':'Add reservation'}</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
+  return `<div class="row ${o?'open':''}" data-id="${p.id}" style="--kc:${kindOf(p).col}"><button class="rowh" data-tog="${p.id}" aria-expanded="${o}"><span class="num" style="background:${kindOf(p).col}">${n||'•'}</span><span><span class="krow">${kindPill(p)}</span><strong>${esc(p.n)}</strong><span class="sub">${resChip(x)}<span>${esc(p.a)}</span><span class="far">${far(p)}</span>${tixChip(p)}</span></span><span class="chev">›</span></button><span class="grip" data-grip="${p.id}" aria-label="Drag to reorder" role="button">⠿</span>
+  <div class="rowb"><p>${esc(p.d)}</p>${x&&x.w.slots.length>1?`<p style="font-size:13.5px;color:var(--pinkink);font-weight:600;margin-top:-6px">${slotsLabel(x.w.slots)}</p>`:''}${x&&x.w.res?`<p class="resline"><b>Reserved ${fmtT(x.w.res.t)}</b>${x.w.res.party?` · party of ${x.w.res.party}`:''}${x.w.res.conf?` · ${esc(x.w.res.conf)}`:''}</p>`:''}${tixLine(p)}<div class="btns">${x&&x.w.res&&x.w.res.link?`<a class="b sm pri" href="${esc(x.w.res.link)}" target="_blank" rel="noopener">${/opentable/i.test(x.w.res.link)?'Open in OpenTable':/resy/i.test(x.w.res.link)?'Open in Resy':'Open reservation'} ↗</a>`:''}${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-res="${p.id}">${x&&x.w.res?'Edit reservation':'Add reservation'}</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
 }
 function renderItin(refit){
   $('mapholder').appendChild($('mapwrap'));
@@ -1108,7 +1120,7 @@ function renderItin(refit){
   $('dayview').innerHTML=`<div class="dhead"><div style="flex:1"><div class="date">${DATE[curDay]}</div><div id="tbox"><h2>${esc(dayTitle(curDay))}</h2><p class="ddesc">${esc(autoDesc(curDay))}</p>${mixHTML(curDay)}<button class="rename" id="rename">✎ Rename day</button>${customTitle(curDay)?'':'<span class="autotag">Name updates as you plan</span>'}</div></div><div class="dbtns"><a class="b sm pri" href="#build" data-build="1">+ Add</a><button class="b sm resbtn" data-res="new">🍽 Reservation</button></div></div>
   <ul class="notes">${warns.join('')}${dayNotes(curDay)}</ul>
   <button class="b mapbtn" id="maptog" aria-expanded="${mapOpen}"><span>${mapOpen?'Hide map':'Show map of the day'}</span><span>${mapOpen?'▴':'▾'}</span></button><div id="mapslot"></div>
-  ${SLOTS.map(([s,l])=>{const xs=items.filter(x=>x.slot===s),fx=(FIXED[curDay]||[]).filter(f=>f[0]===s);return `<div class="slot"><h3>${l.toUpperCase()}<a href="#build" data-build="1" data-bslot="${s}">+ Add</a></h3>${fx.map(f=>`<div class="row fixed"><div class="rowh" style="cursor:default"><span class="num">✈</span><span><strong>${esc(f[1])}</strong><span class="sub">${esc(f[2])}</span></span><span></span></div></div>`).join('')}${xs.map((x,i)=>rowHTML(x.p,num[x.p.id],xs.filter(y=>!y.cont).indexOf(x),x)).join('')}${!xs.length&&!fx.length?`<div class="empty">Nothing yet. <a href="#build" data-build="1" data-bslot="${s}">Find something →</a></div>`:''}</div>`}).join('')}`;
+  ${SLOTS.map(([s,l])=>{const xs=items.filter(x=>x.slot===s),fx=(FIXED[curDay]||[]).filter(f=>f[0]===s);return `<div class="slot" data-slot="${s}"><h3>${l.toUpperCase()}<a href="#build" data-build="1" data-bslot="${s}">+ Add</a></h3>${fx.map(f=>`<div class="row fixed"><div class="rowh" style="cursor:default"><span class="num">✈</span><span><strong>${esc(f[1])}</strong><span class="sub">${esc(f[2])}</span></span><span></span></div></div>`).join('')}${xs.map((x,i)=>rowHTML(x.p,num[x.p.id],xs.filter(y=>!y.cont).indexOf(x),x)).join('')}${!xs.length&&!fx.length?`<div class="empty">Nothing yet. <a href="#build" data-build="1" data-bslot="${s}">Find something →</a></div>`:''}</div>`}).join('')}`;
   if(mapOpen){$('mapslot').appendChild($('mapwrap'));const ps=items.filter(x=>!x.cont).map(x=>x.p);drawMap(curDay==='d1'?[AIR].concat(ps):curDay==='d7'?ps.concat([AIR]):ps,true,refit!==false)}
 }
 $('dayview').addEventListener('click',e=>{
@@ -1122,7 +1134,7 @@ $('dayview').addEventListener('click',e=>{
   if(t.id==='maptog'){mapOpen=!mapOpen;sel=null;$('mcard').classList.remove('on');renderItin(true);return}
   if(t.dataset.go){location.hash=t.dataset.go;return}
   if(t.dataset.build){e.preventDefault();tDay=curDay;if(t.dataset.bslot)tSlot=t.dataset.bslot;location.hash='build';return}
-  if(t.dataset.tog){const r=t.closest('.row'),o=!r.classList.contains('open');document.querySelectorAll('#dayview .row.open').forEach(x=>{x.classList.remove('open');x.querySelector('.rowh').setAttribute('aria-expanded','false')});if(o){r.classList.add('open');t.setAttribute('aria-expanded','true')}openRow=o?t.dataset.tog:null;return}
+  if(t.dataset.tog){const r=t.closest('.row'),o=!r.classList.contains('open');document.querySelectorAll('#dayview .row.open').forEach(x=>{x.classList.remove('open');x.querySelector('.rowh').setAttribute('aria-expanded','false')});if(o){r.classList.add('open');t.setAttribute('aria-expanded','true');reveal(r)}openRow=o?t.dataset.tog:null;return}
   if(t.dataset.rm){const p=find(t.dataset.rm);put('plan',p.id,{day:null});openRow=null;toast('Removed '+p.n);renderAll(false);return}
   if(t.dataset.pin){mapOpen=true;renderItin(false);mcard(t.dataset.pin);go(fit([find(t.dataset.pin)]));$('mapwrap').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(t.dataset.mv){const id=t.dataset.mv,w=where(id),xs=dayItems(curDay).filter(x=>x.slot===w.slot&&!x.cont),i=xs.findIndex(x=>x.p.id===id);if(i<1)return;const ord=xs.map(x=>x.p.id);[ord[i-1],ord[i]]=[ord[i],ord[i-1]];ord.forEach((pid,j)=>{const ww=where(pid);put('plan',pid,{day:ww.day,slot:ww.slot,slots:ww.slots,o:j})});renderAll(false)}
@@ -1195,7 +1207,7 @@ function renderBuild(){
 $('ideas').addEventListener('click',e=>{
   if(e.target.closest('#donetog')){showDone=!showDone;renderBuild();return}
   const t=e.target.closest('[data-itog],[data-qadd],[data-star],[data-del]');if(!t)return;
-  if(t.dataset.itog){const r=t.closest('.idea'),o=!r.classList.contains('open');document.querySelectorAll('#ideas .idea.open').forEach(x=>x.classList.remove('open'));if(o)r.classList.add('open');t.setAttribute('aria-expanded',o);openIdea=o?t.dataset.itog:null;return}
+  if(t.dataset.itog){const r=t.closest('.idea'),o=!r.classList.contains('open');document.querySelectorAll('#ideas .idea.open').forEach(x=>x.classList.remove('open'));if(o){r.classList.add('open');reveal(r)}t.setAttribute('aria-expanded',o);openIdea=o?t.dataset.itog:null;return}
   if(t.dataset.qadd){openSheet(t.dataset.qadd);return}
   if(t.dataset.star){put('stars',t.dataset.star,!S.stars[t.dataset.star]);renderBuild();return}
   if(t.dataset.del){put('custom',t.dataset.del,{n:null});put('plan',t.dataset.del,{day:null});renderBuild()}
@@ -1268,10 +1280,56 @@ const closeSheet=()=>{$('sheet').classList.remove('on');lockScroll(false);lastFo
 $('shcancel').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
-$('shsave').onclick=()=>{tDay=shDay;tSlot=shSlots[0];const n=dayItems(shDay).filter(x=>x.slot===shSlots[0]&&x.p.id!==shId).length;const ow=where(shId),keep=ow&&ow.res&&ow.day===shDay&&shSlots.includes(slotOfT(ow.res.t));put('plan',shId,{day:shDay,slot:shSlots[0],slots:shSlots,o:n+1,...(keep?{res:ow.res}:{})});toast('¡Listo! '+dlabel(shDay)+' · '+slotsLabel(shSlots));closeSheet();renderAll()};
+$('shsave').onclick=()=>{tDay=shDay;tSlot=shSlots[0];const n=dayItems(shDay).filter(x=>x.slot===shSlots[0]&&x.p.id!==shId).length;const ow=where(shId),keep=ow&&ow.res&&ow.day===shDay&&shSlots.includes(slotOfT(ow.res.t));if(keep){const ord=placeRes(shId,shDay,shSlots[0],ow.res.t);ord.forEach((pid,j)=>{if(pid===shId)put('plan',pid,{day:shDay,slot:shSlots[0],slots:shSlots,o:j+1,res:ow.res});else setPlan(pid,{o:j+1})})}else put('plan',shId,{day:shDay,slot:shSlots[0],slots:shSlots,o:n+1});toast('¡Listo! '+dlabel(shDay)+' · '+slotsLabel(shSlots));closeSheet();renderAll()};
 $('shremove').onclick=()=>{put('plan',shId,{day:null});toast('Removed from plan');closeSheet();renderAll()};
 
 
+/* ---------- reveal + drag ---------- */
+function reveal(el){requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),top=96,vh=innerHeight;
+  if(r.top<top||r.bottom>vh-16){const y=scrollY+r.top-(r.height<vh-top-40?Math.max(top,(vh-r.height)/2):top);window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}})}
+const setPlan=(id,o)=>{const w=where(id);if(!w)return;put('plan',id,{day:w.day,slot:w.slot,slots:w.slots,o:w.o,...(w.res?{res:w.res}:{}),...o})};
+function placeRes(id,day,slot,t){
+  const xs=dayItems(day).filter(x=>x.slot===slot&&!x.cont&&x.p.id!==id).map(x=>x.p.id);
+  let at=xs.length;const tm=tmin(t);
+  for(let i=0;i<xs.length;i++){const w=where(xs[i]);if(w.res&&tmin(w.res.t)>tm){at=i;break}}
+  xs.splice(at,0,id);return xs;
+}
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  const g=e.target.closest('[data-grip]');if(!g||!g.closest('#dayview'))return;
+  e.preventDefault();const row=g.closest('.row'),r=row.getBoundingClientRect();
+  const ghost=row.cloneNode(true);ghost.classList.add('ghost');ghost.classList.remove('open');Object.assign(ghost.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',zIndex:80,pointerEvents:'none',margin:0});
+  document.body.appendChild(ghost);row.classList.add('dragging');
+  const ph=document.createElement('div');ph.className='dropline';row.before(ph);
+  drag={id:g.dataset.grip,row,ghost,ph,dy:e.clientY-r.top,y:e.clientY,pid:e.pointerId};
+  try{g.setPointerCapture(e.pointerId)}catch(_){}
+  navigator.vibrate&&navigator.vibrate(10);dragTick();
+},{passive:false});
+function dropTarget(y){
+  const slots=[...document.querySelectorAll('#dayview .slot')];let best=null;
+  for(const sl of slots){const b=sl.getBoundingClientRect();if(y>=b.top-20||!best)best=sl}
+  const rows=[...best.querySelectorAll('.row:not(.fixed):not(.cont):not(.dragging)')];
+  let before=null;for(const rw of rows){const b=rw.getBoundingClientRect();if(y<b.top+b.height/2){before=rw;break}}
+  return {slot:best,before,rows};
+}
+function dragTick(){if(!drag)return;
+  const vh=innerHeight;if(drag.y<110)scrollBy(0,-12);else if(drag.y>vh-80)scrollBy(0,12);
+  drag.ghost.style.top=(drag.y-drag.dy)+'px';
+  const t=dropTarget(drag.y);drag.t=t;
+  if(t.before){if(drag.ph.nextSibling!==t.before)t.before.before(drag.ph)}else{const last=t.rows[t.rows.length-1],h3=t.slot.querySelector('h3');const after=last||[...t.slot.querySelectorAll('.row.fixed')].pop()||h3;if(after.nextSibling!==drag.ph)after.after(drag.ph)}
+  requestAnimationFrame(dragTick)}
+document.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.pid){e.preventDefault();drag.y=e.clientY}},{passive:false});
+function endDrag(cancel){if(!drag)return;const d=drag;drag=null;d.ghost.remove();d.row.classList.remove('dragging');
+  if(cancel||!d.t){d.ph.remove();return}
+  const sl=d.t.slot.dataset.slot,w=where(d.id);
+  const order=[...d.t.slot.querySelectorAll('.row:not(.fixed):not(.cont):not(.dragging),.dropline')].map(x=>x.classList.contains('dropline')?d.id:x.dataset.id).filter((v,i,a)=>v&&a.indexOf(v)===i);
+  d.ph.remove();
+  let slots=w.slots;if(sl!==w.slot){const L=w.slots.length,i=Math.min(SORD(sl),3-L);slots=['am','pm','nt'].slice(i,i+L)}
+  if(w.res&&slotOfT(w.res.t)!==slots[0])toast('Moved. The reservation is still '+fmtT(w.res.t)+'. Tap Edit reservation to change it.');
+  order.forEach((pid,j)=>{if(pid===d.id)setPlan(pid,{slot:slots[0],slots,o:j+1});else setPlan(pid,{o:j+1})});
+  renderAll(false)}
+document.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pid)endDrag(false)});
+document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pid)endDrag(true)});
 /* ---------- reservations ---------- */
 let rId=null,rDay='d1';
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1323,7 +1381,7 @@ $('rsave').onclick=()=>{
   const link=$('rlink').value.trim();
   const res={t,party:Math.max(1,Math.min(20,+$('rparty').value||2)),conf:$('rconf').value.trim().slice(0,80),link:/^https?:\/\//.test(link)?link.slice(0,300):''};
   const w=where(id),sl=slotOfT(t),slots=w&&w.day===rDay&&w.slots.length>1&&w.slots.includes(sl)?w.slots:[sl];
-  put('plan',id,{day:rDay,slot:slots[0],slots,o:w?w.o||1:9,res});
+  const ord=placeRes(id,rDay,slots[0],t);ord.forEach((pid,j)=>{if(pid===id)put('plan',id,{day:rDay,slot:slots[0],slots,o:j+1,res});else setPlan(pid,{o:j+1})});
   tDay=rDay;toast('Reserved · '+dlabel(rDay)+' at '+fmtT(t));closeRes();
   if(tab==='itin'&&!showAll){curDay=rDay;location.hash='#'+rDay}renderAll();
 };
