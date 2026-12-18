@@ -190,7 +190,7 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--pink)}
 </style>
 <main class="wrap page hide" id="build">
   <div class="bbar">
-    <div class="tgt"><label for="tday">Add to</label><select id="tday" aria-label="Day"></select><select id="tslot" aria-label="Time of day"></select></div>
+    <div class="tgt hide"><label for="tday">Add to</label><select id="tday" aria-label="Day"></select><select id="tslot" aria-label="Time of day"></select></div>
     <input id="q" type="search" placeholder="Search tacos, bars, museums, Coyoacán…" aria-label="Search ideas">
     <div class="filters" id="filters"></div>
   </div>
@@ -342,6 +342,19 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .opt[aria-pressed=true] small{color:#fff}
 .opt.closed small{color:var(--pinkink)}
 .sheet .foot{display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+.conf{margin-top:14px;background:#fff1cc;color:#5c4200;border-radius:12px;padding:10px 12px;font-size:14px}
+.conf b{color:#a05a00}
+.okc{margin-top:14px;background:#eaf7f0;color:#0a7d55;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.mini{margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mh{font-size:12.5px;font-weight:700;color:var(--mute);padding:8px 12px;background:var(--soft)}
+.ms{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:#fff;padding:9px 12px;font-size:13.5px;line-height:1.45}
+.ms b{font-size:12.5px;color:var(--mute)}
+.ms.sel{background:#fff0f7}
+.ms.sel b{color:var(--pinkink)}
+.ms em{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--kc);margin-right:6px;vertical-align:1px}
+.ms i{font-style:normal;color:var(--mute);font-size:12px}
+.ms .free{color:var(--mute)}
+.ms .new{display:block;color:var(--pinkink);font-weight:700}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14.5px;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
@@ -350,6 +363,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
   <div class="lbl">Which day?</div><div class="grid7" id="shdays"></div>
   <div class="lbl">When?</div><div class="grid3" id="shslots"></div>
   <div id="shwarn" style="font-size:14px;color:var(--pinkink);margin-top:10px"></div>
+  <div id="shmini"></div>
   <div class="foot"><button class="b" id="shremove" type="button">Remove from plan</button><span class="btns"><button class="b" id="shcancel" type="button">Cancel</button><button class="b pri" id="shsave" type="button">Save</button></span></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -863,16 +877,16 @@ function match(p){
 }
 function renderBuild(){
   $('tday').value=tDay;$('tslot').value=tSlot;
-  const list=all().filter(p=>p.id!=='grapes'||fil!=='all'||q).filter(match).sort((a,b)=>((a.closed||[]).includes(tDay)-(b.closed||[]).includes(tDay))||(isFriend(b)-isFriend(a))||((km(a)??60)-(km(b)??60)));
-  $('rc').textContent=`${list.length} ideas · tap + to add to ${dlabel(tDay)}, ${slabel(tSlot).toLowerCase()}`;
-  $('ideas').innerHTML=list.map(p=>{const w=where(p.id),cl=(p.closed||[]).includes(tDay),[sl,sc]=SRC(p),o=openIdea===p.id;
+  const list=all().filter(p=>p.id!=='grapes'||fil!=='all'||q).filter(match).sort((a,b)=>(isFriend(b)-isFriend(a))||((km(a)??60)-(km(b)??60)));
+  $('rc').textContent=`${list.length} ideas · tap + to pick a day and time`;
+  $('ideas').innerHTML=list.map(p=>{const w=where(p.id),cl=false,[sl,sc]=SRC(p),o=openIdea===p.id;
     return `<div class="idea ${o?'open':''}" style="--kc:${kindOf(p).col}"><div class="ih"><button class="main" data-itog="${p.id}" aria-expanded="${o}"><strong>${esc(p.n)}</strong><span class="krow" style="margin-top:3px">${kindPill(p)}</span><span class="sub"><span class="far">${far(p)}</span><span class="chip ${sc}">${sl}</span>${tixChip(p)}${cl?`<span class="chip" style="color:var(--pinkink)">Closed ${dlabel(tDay)}</span>`:''}</span></button>${w?`<button class="add done" data-add="${p.id}" aria-label="Planned for ${dlabel(w.day)}, tap to move">✓ ${dlabel(w.day)}<br>${slabel(w.slot)}</button>`:`<button class="add" data-qadd="${p.id}" aria-label="Add ${esc(p.n)} to ${dlabel(tDay)}">+</button>`}</div>
     <div class="ib"><p>${esc(p.d)}</p>${p.t?`<p style="color:var(--mute);font-size:13.5px;margin-top:-6px">Plan for about ${esc(p.t)}</p>`:''}${tixLine(p)}<div class="btns">${tixBtn(p)}${webBtns(p)}${linkBtns(p)}<button class="b sm" data-star="${p.id}">${S.stars[p.id]?'★ Saved':'☆ Save'}</button>${p.mine?`<button class="b sm" data-del="${p.id}">Delete</button>`:''}</div></div></div>`}).join('')||'<p style="color:var(--mute)">Nothing matches. Try another word or filter.</p>';
 }
 $('ideas').addEventListener('click',e=>{
   const t=e.target.closest('[data-itog],[data-qadd],[data-star],[data-del]');if(!t)return;
   if(t.dataset.itog){const r=t.closest('.idea'),o=!r.classList.contains('open');document.querySelectorAll('#ideas .idea.open').forEach(x=>x.classList.remove('open'));if(o)r.classList.add('open');t.setAttribute('aria-expanded',o);openIdea=o?t.dataset.itog:null;return}
-  if(t.dataset.qadd){const id=t.dataset.qadd,p=find(id),n=dayItems(tDay).filter(x=>x.w.slot===tSlot).length;put('plan',id,{day:tDay,slot:tSlot,o:n+1});toast('¡Listo! '+dlabel(tDay)+' · '+slabel(tSlot)+((p.closed||[]).includes(tDay)?' (usually closed)':''));renderBuild();return}
+  if(t.dataset.qadd){openSheet(t.dataset.qadd);return}
   if(t.dataset.star){put('stars',t.dataset.star,!S.stars[t.dataset.star]);renderBuild();return}
   if(t.dataset.del){put('custom',t.dataset.del,{n:null});put('plan',t.dataset.del,{day:null});renderBuild()}
 });
@@ -928,6 +942,13 @@ function renderSheet(){
   $('shdays').innerHTML=DAYS.map(([k,w,n])=>`<button class="opt ${(p.closed||[]).includes(k)?'closed':''}" data-k="${k}" aria-pressed="${k===shDay}"><small>${w}</small>${n}${(p.closed||[]).includes(k)?'<small>closed</small>':''}</button>`).join('');
   $('shslots').innerHTML=SLOTS.map(([s,l])=>`<button class="opt" data-s="${s}" aria-pressed="${s===shSlot}">${l}</button>`).join('');
   $('shwarn').textContent=(p.closed||[]).includes(shDay)?p.n+' is usually closed or not running that day.':'';
+  const its=dayItems(shDay).filter(x=>x.p.id!==shId),fx=FIXED[shDay]||[];
+  const inSlot=its.filter(x=>x.w.slot===shSlot),fxSlot=fx.filter(f=>f[0]===shSlot);
+  const nm=x=>esc(shortN(x.p))+(x.p.t?` <i>${esc(x.p.t)}</i>`:'');
+  $('shmini').innerHTML=`${inSlot.length||fxSlot.length?`<div class="conf"><b>Potential conflict</b> · ${slabel(shSlot)} on ${dlabel(shDay)} already has ${[...fxSlot.map(f=>esc(f[1])),...inSlot.map(nm)].join(', ')}. You can still add it.</div>`:`<div class="okc">${slabel(shSlot)} on ${dlabel(shDay)} is free.</div>`}
+  <div class="mini"><div class="mh">${dlabel(shDay)} · ${esc(dayTitle(shDay))}</div>${SLOTS.map(([s,l])=>{const xs=its.filter(x=>x.w.slot===s),fs=fx.filter(f=>f[0]===s);return `<button class="ms ${s===shSlot?'sel':''}" data-s="${s}"><b>${l}</b><span>${[...fs.map(f=>'✈ '+esc(f[1])),...xs.map(x=>`<em style="--kc:${kindOf(x.p).col}"></em>${nm(x)}`)].join('<br>')||'<span class="free">Free</span>'}${s===shSlot?`<span class="new"><em style="--kc:${kindOf(p).col}"></em>+ ${esc(shortN(p))}</span>`:''}</span></button>`}).join('')}</div>`;
+  $('shmini').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{shSlot=b.dataset.s;renderSheet()});
+  $('shsave').textContent=(where(shId)?'Move to ':'Add to ')+dlabel(shDay)+' · '+slabel(shSlot);
   $('shdays').querySelectorAll('button').forEach(b=>b.onclick=()=>{shDay=b.dataset.k;renderSheet()});
   $('shslots').querySelectorAll('button').forEach(b=>b.onclick=()=>{shSlot=b.dataset.s;renderSheet()});
 }
@@ -935,7 +956,7 @@ const closeSheet=()=>{$('sheet').classList.remove('on');lastFocus&&lastFocus.foc
 $('shcancel').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
-$('shsave').onclick=()=>{const n=dayItems(shDay).filter(x=>x.w.slot===shSlot&&x.p.id!==shId).length;put('plan',shId,{day:shDay,slot:shSlot,o:n+1});toast('¡Listo! '+dlabel(shDay)+', '+slabel(shSlot));closeSheet();renderAll()};
+$('shsave').onclick=()=>{tDay=shDay;tSlot=shSlot;const n=dayItems(shDay).filter(x=>x.w.slot===shSlot&&x.p.id!==shId).length;put('plan',shId,{day:shDay,slot:shSlot,o:n+1});toast('¡Listo! '+dlabel(shDay)+', '+slabel(shSlot));closeSheet();renderAll()};
 $('shremove').onclick=()=>{put('plan',shId,{day:null});toast('Removed from plan');closeSheet();renderAll()};
 
 
