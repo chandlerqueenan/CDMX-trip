@@ -217,9 +217,9 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--pink)}
 .opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .opt2{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
 .opt2 h3{font-size:19px}
-.opt2 .row{display:flex;flex-wrap:wrap;gap:6px}
-.opt2 .row span{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;background:var(--soft)}
-.opt2 .row .y{background:#ffe6f2;color:#c4006b}.opt2 .row .n{background:#e3f6ee;color:#0a7d55}
+.opt2 .orow{display:flex;flex-wrap:wrap;gap:6px}
+.opt2 .orow span{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;background:var(--soft)}
+.opt2 .orow .y{background:#ffe6f2;color:#c4006b}.opt2 .orow .n{background:#e3f6ee;color:#0a7d55}
 .opt2 p{margin:0;font-size:14.5px}
 .opt2 .btns{margin-top:auto;padding-top:6px}
 .steps{list-style:none;margin:0;padding:0;border-left:3px solid var(--pink);margin-left:8px}
@@ -624,6 +624,15 @@ night:['Nights & shows','#0d1b4c'],market:['Markets & shopping','#0aa37a'],walk:
 holiday:['Holiday only','#d4a000'],chill:['Chill','#5c6b7a'],mine:['Your ideas','#16181d']};
 const DAYS=[['d1','Sat','26','¡Llegamos! Land & tacos'],['d2','Sun','27','Coyoacán & Frida'],['d3','Mon','28','Pyramid day'],['d4','Tue','29','Centro & lucha'],['d5','Wed','30','Chapultepec & Polanco'],['d6','Thu','31','New Year’s Eve'],['d7','Fri','1','Feliz Año Nuevo, fly home']];
 const SLOTS=[['am','Morning'],['pm','Afternoon'],['nt','Night']];
+const NYE=[
+['castizo','Castizo Condesa “Red Night”',1,'MXN 2,300 per adult','Dinner party with a touch-of-red dress code and a sparkling toast. The closest option, so you can walk home.'],
+['supra','Supra Roma Rooftop (friend pick)',1,'~MXN 2,500 + fees (2025 price)','Last year: plated menu, open bar until 2 am, a champagne toast and fireworks over the city. A later, cheaper entry ticket was also sold.'],
+['toledo','Toledo Rooftop (friend pick)',1,'Ask for this year’s package','Rooftop restaurant and cocktail bar with DJs. Earlier NYEs were dinners with grapes and champagne included.'],
+['fonico','Fónico',1,'MXN 3,900 per person','A late five-course NYE dinner in Roma Norte from 9 pm.'],
+[null,'Clubs & parties in Roma',1,'Covers about MXN 300–3,500','Ticketed parties (via Passline and similar) run until dawn. Fun, but probably too late for a 5:15 AM alarm.'],
+['angelparty','Free street party at the Ángel',0,'Free','Last year’s free party on Reforma ran 6 pm – 2 am. Watch for the 2026 announcement. Huge crowds and road closures.'],
+['luces','Zócalo: Luces de Invierno',0,'Free','The holiday festival with lights and concerts runs through Jan 6. Great earlier in the week, but it’s far from ULIV for midnight.'],
+['rooftop','ULIV rooftop + grapes',0,'Free','Grab a bottle, some grapes and street tacos, then watch fireworks pop across the city. Zero commute.']];
 const DNOTE={
 d1:['You land at 5:20 PM and should reach ULIV around 7–7:30 PM. Keep tonight close to home.','Altitude hits on night one. Hydrate, and keep the mezcal light.'],
 d2:['Sunday: Reforma usually closes to cars in the morning for bikes and walkers.'],
@@ -1238,17 +1247,8 @@ const ro=new ResizeObserver(()=>sched());ro.observe(svg);
 route();
 
 /* ---------- NYE ---------- */
-const NYE=[
-['castizo','Castizo Condesa “Red Night”',1,'MXN 2,300 per adult','Dinner party with a touch-of-red dress code and a sparkling toast. The closest option, so you can walk home.'],
-['supra','Supra Roma Rooftop (friend pick)',1,'~MXN 2,500 + fees (2025 price)','Last year: plated menu, open bar until 2 am, a champagne toast and fireworks over the city. A later, cheaper entry ticket was also sold.'],
-['toledo','Toledo Rooftop (friend pick)',1,'Ask for this year’s package','Rooftop restaurant and cocktail bar with DJs. Earlier NYEs were dinners with grapes and champagne included.'],
-['fonico','Fónico',1,'MXN 3,900 per person','A late five-course NYE dinner in Roma Norte from 9 pm.'],
-[null,'Clubs & parties in Roma',1,'Covers about MXN 300–3,500','Ticketed parties (via Passline and similar) run until dawn. Fun, but probably too late for a 5:15 AM alarm.'],
-['angelparty','Free street party at the Ángel',0,'Free','Last year’s free party on Reforma ran 6 pm – 2 am. Watch for the 2026 announcement. Huge crowds and road closures.'],
-['luces','Zócalo: Luces de Invierno',0,'Free','The holiday festival with lights and concerts runs through Jan 6. Great earlier in the week, but it’s far from ULIV for midnight.'],
-['rooftop','ULIV rooftop + grapes',0,'Free','Grab a bottle, some grapes and street tacos, then watch fireworks pop across the city. Zero commute.']];
 function renderNYE(){
-  $('nyeopts').innerHTML=NYE.map(([id,n,t,price,d])=>{const p=id&&find(id);return `<div class="opt2"><h3>${n}</h3><div class="row"><span class="${t?'y':'n'}">${t?'Tickets / reservation':'No tickets'}</span><span>${price}</span></div><div class="far">${p?far(p)+' from ULIV':'Roma Norte · ~2–3 km from ULIV'}</div><p>${d}</p><div class="btns">${p?`<button class="b sm pri" data-add="${p.id}">${where(p.id)?'Planned ✓ · Move':'Make this our NYE'}</button>${p.q?`<a class="b sm" href="${appleDir(p)}" target="_blank" rel="noopener">Apple Maps</a><a class="b sm" href="${googleDir(p)}" target="_blank" rel="noopener">Google Maps</a>`:''}`:''}</div></div>`}).join('');
+  $('nyeopts').innerHTML=NYE.map(([id,n,t,price,d])=>{const p=id&&find(id);return `<div class="opt2"><h3>${n}</h3><div class="orow"><span class="${t?'y':'n'}">${t?'Tickets / reservation':'No tickets'}</span><span>${price}</span></div><div class="far">${p?far(p)+' from ULIV':'Roma Norte · ~2–3 km from ULIV'}</div><p>${d}</p><div class="btns">${p?`<button class="b sm pri" data-add="${p.id}">${where(p.id)?'Planned ✓ · Move':'Make this our NYE'}</button>${tixBtn(p)}${p.id==='rooftop'?'':webBtns(p)+learnBtn(p)}${linkBtns(p)}`:`<a class="b sm dark" href="https://www.passline.com/" target="_blank" rel="noopener">Browse Passline ↗</a><a class="b sm" href="https://www.google.com/search?q=${encodeURIComponent('fiesta año nuevo 2027 Roma Norte CDMX boletos')}" target="_blank" rel="noopener">Search NYE parties ↗</a>`}</div></div>`}).join('');
   const pick=['castizo','supra','toledo','fonico','angelparty','rooftop'].map(find).find(p=>{const w=where(p.id);return w&&w.day==='d6'});
   $('nyeplan').innerHTML=[['Afternoon','Pack, check in online with Aeroméxico, and schedule an Uber Reserve for 5:15 AM.'],['8:30 PM',pick?pick.n+' · '+far(pick):'Dinner close to home. Castizo Condesa is the closest ticketed option.'],['Midnight','12 grapes, a toast, fireworks.'],['~1:30 AM','Walk or Uber home. Short sleep, or stay up and sleep on the plane.'],['5:15 AM','Uber to Terminal 2.']].map(([t,d])=>`<li><b>${t}</b><span>${esc(d)}</span></li>`).join('');
 }
