@@ -329,6 +329,9 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 <style>
 .sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(10,12,16,.45);align-items:flex-end;justify-content:center}
 .sheet.on{display:flex}
+.sheet{overscroll-behavior:contain;touch-action:none}
+.sheet .in{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .sheet .in{background:#fff;width:min(560px,100%);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
 @media(min-width:700px){.sheet{align-items:center}.sheet .in{border-radius:22px}}
 .sheet h3{font-size:21px}
@@ -935,7 +938,7 @@ function renderNYE(){
 let shId=null,shDay=null,shSlot=null,lastFocus=null;
 function openSheet(id){
   const p=find(id);if(!p)return;shId=id;const w=where(id);shDay=w?w.day:(tab==='nye'?'d6':tab==='build'?tDay:curDay);shSlot=w?w.slot:(tab==='nye'?'nt':tab==='build'?tSlot:'pm');lastFocus=document.activeElement;
-  $('shtitle').textContent=(w?'Move ':'Add ')+p.n;$('shremove').classList.toggle('hide',!w);renderSheet();$('sheet').classList.add('on');$('shsave').focus();
+  $('shtitle').textContent=(w?'Move ':'Add ')+p.n;$('shremove').classList.toggle('hide',!w);renderSheet();lockScroll(true);$('sheet').classList.add('on');$('sheet').querySelector('.in').scrollTop=0;$('shsave').focus({preventScroll:true});
 }
 function renderSheet(){
   const p=find(shId);
@@ -952,7 +955,8 @@ function renderSheet(){
   $('shdays').querySelectorAll('button').forEach(b=>b.onclick=()=>{shDay=b.dataset.k;renderSheet()});
   $('shslots').querySelectorAll('button').forEach(b=>b.onclick=()=>{shSlot=b.dataset.s;renderSheet()});
 }
-const closeSheet=()=>{$('sheet').classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()};
+let lockY=0;function lockScroll(on){const b=document.body;if(on){if(b.classList.contains('locked'))return;lockY=scrollY;b.style.top=-lockY+'px';b.classList.add('locked')}else if(b.classList.contains('locked')){b.classList.remove('locked');b.style.top='';scrollTo(0,lockY)}}
+const closeSheet=()=>{$('sheet').classList.remove('on');lockScroll(false);lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})};
 $('shcancel').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('on'))closeSheet()});
