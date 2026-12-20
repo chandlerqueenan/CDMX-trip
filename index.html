@@ -408,6 +408,13 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   <div id="rwarn"></div>
   <div class="foot"><button class="b" id="rremove" type="button">Remove reservation</button><span class="btns"><button class="b" id="rcancel" type="button">Cancel</button><button class="b pri" id="rsave" type="button">Save</button></span></div>
 </div></div>
+<button class="askfab" id="askfab" type="button" aria-label="Ask about the trip"><span>✦</span> Ask</button>
+<div class="sheet chat" id="chat" role="dialog" aria-modal="true" aria-labelledby="chatt"><div class="in">
+  <div class="chathead"><div><h3 id="chatt">Trip assistant</h3><p>Ask about your ideas, days, tickets and plans.</p></div><button class="b sm" id="chatx" type="button" aria-label="Close">Done</button></div>
+  <div class="chatlog" id="chatlog" aria-live="polite"></div>
+  <div class="chatsug" id="chatsug"></div>
+  <form class="chatin" id="chatform" autocomplete="off"><input id="chatq" placeholder="e.g. taco places friends suggested" maxlength="200" enterkeyhint="send"><button class="b pri" type="submit" aria-label="Send">↑</button></form>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 
 
@@ -614,6 +621,37 @@ ul.notes li.rs b{color:#5b3fd1}
 .row.ghost{box-shadow:0 18px 40px rgba(120,40,80,.25)!important;transform:scale(1.02) rotate(-.6deg);opacity:.97}
 .dropline{height:6px;border-radius:99px;background:var(--grad);margin:4px 8px 12px;box-shadow:0 0 0 4px rgba(255,61,139,.12)}
 body.dragmode{user-select:none;-webkit-user-select:none}
+</style>
+<style>
+.askfab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:45;border:0;border-radius:99px;padding:14px 20px 14px 16px;background:var(--grad);color:#fff;font:800 16px 'Plus Jakarta Sans',sans-serif;box-shadow:0 10px 26px rgba(255,61,139,.42);display:flex;align-items:center;gap:8px;cursor:pointer}
+.askfab span{font-size:18px}
+main,.page{padding-bottom:96px}
+body.locked .askfab{display:none}
+#sheet,#rsheet{z-index:70}
+.sheet.chat .in{height:min(88vh,760px);display:flex;flex-direction:column;padding:0;overflow:hidden;touch-action:auto}
+.chathead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+.chathead h3{font-size:20px;font-weight:800;letter-spacing:-.02em}.chathead p{font-size:13px;color:var(--mute);margin-top:2px}
+.chatlog{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;touch-action:pan-y}
+.msg{max-width:92%;font-size:15px;line-height:1.45}
+.msg.me{align-self:flex-end;background:var(--grad);color:#fff;border-radius:20px 20px 6px 20px;padding:10px 14px;font-weight:600}
+.msg.bot{align-self:flex-start;background:#fbf3f5;border-radius:20px 20px 20px 6px;padding:12px 14px;color:var(--ink);width:92%}
+.msg.bot p+p,.msg.bot p+.acard,.msg.bot .acard+.acard,.msg.bot p+ul,.msg.bot ul+p{margin-top:8px}
+.alist{padding-left:18px;margin-top:6px}.alist li{margin:3px 0}
+.acard{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(80,30,70,.05),0 4px 12px rgba(120,50,90,.06)}
+.acard b{display:block;font-size:15.5px;margin-top:4px;letter-spacing:-.01em}
+.acm{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.acm .ksub{font-size:12px;color:var(--mute);font-weight:600}
+.acs{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px;color:var(--mute);margin-top:4px}
+.acard .btns{margin-top:10px}
+.amore{font-size:13px;color:var(--mute);margin-top:8px}.amore a{font-weight:700}
+.aday{list-style:none;margin-top:8px;display:grid;gap:8px}
+.aday li{display:grid;grid-template-columns:78px 1fr;gap:8px}.aday li>span{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding-top:3px}
+.aday a{display:block;color:var(--ink);text-decoration:none;font-weight:600}.aday a b{color:#5b3fd1}
+.chatsug{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 2px;scrollbar-width:none;touch-action:pan-x}
+.chatsug.inl{padding:0;flex-wrap:wrap}
+.chatsug button{flex:none;border:1.5px solid #ffc2d9;background:#fff;color:var(--pinkink);border-radius:99px;padding:7px 12px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.chatin{display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px)}
+.chatin input{flex:1;min-width:0;border:0;background:#fbf3f5;border-radius:99px;padding:13px 16px;font:500 16px 'Plus Jakarta Sans',sans-serif;color:var(--ink)}
+.chatin .b{width:48px;height:48px;border-radius:50%;padding:0;font-size:20px;flex:none}
 </style>
 <script>
 {
@@ -1275,7 +1313,7 @@ function renderSheet(){
   $('shdays').querySelectorAll('button').forEach(b=>b.onclick=()=>{shDay=b.dataset.k;renderSheet()});
   $('shslots').querySelectorAll('button').forEach(b=>b.onclick=()=>togS(b.dataset.s));
 }
-let lockY=0;function lockScroll(on){const b=document.body;if(on){if(b.classList.contains('locked'))return;lockY=scrollY;b.style.top=-lockY+'px';b.classList.add('locked')}else if(b.classList.contains('locked')){b.classList.remove('locked');b.style.top='';scrollTo(0,lockY)}}
+let lockY=0;function lockScroll(on){const b=document.body;if(on){if(b.classList.contains('locked'))return;lockY=scrollY;b.style.top=-lockY+'px';b.classList.add('locked')}else if(b.classList.contains('locked')&&!(document.getElementById('chat')||{classList:{contains:()=>0}}).classList.contains('on')){b.classList.remove('locked');b.style.top='';scrollTo(0,lockY)}}
 const closeSheet=()=>{$('sheet').classList.remove('on');lockScroll(false);lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})};
 $('shcancel').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
@@ -1330,6 +1368,81 @@ function endDrag(cancel){if(!drag)return;const d=drag;drag=null;d.ghost.remove()
   renderAll(false)}
 document.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pid)endDrag(false)});
 document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pid)endDrag(true)});
+/* ---------- trip assistant ---------- */
+const SUGS=['Taco spots friends suggested','What’s on Tuesday?','What needs tickets?','Walkable bars near ULIV','Where do we have open time?','Our reservations','Tell me about La Once Mil','Coyoacán ideas we haven’t added'];
+const TOPICS=[
+ [/\btacos?\b|pastor|taqueri/,p=>p.c==='taco'||/taco/i.test(kindOf(p).sub+' '+p.n),'taco spots'],
+ [/seafood|\bfish|mariscos/,p=>/seafood|fish|marisc|ceviche|tostada/i.test(p.n+' '+p.d+' '+kindOf(p).sub),'seafood spots'],
+ [/coffee|cafe\b|breakfast|brunch/,p=>/coffee|caf[eé]|breakfast|brunch|pastr|bakery|churr/i.test(p.n+p.d+kindOf(p).sub),'breakfast & coffee spots'],
+ [/churro|dessert|sweet/,p=>/churr|dessert|pastr|bakery|sweet/i.test(p.n+p.d+kindOf(p).sub),'sweet spots'],
+ [/michelin|fancy|fine dining|splurge|tasting/,p=>p.tags.includes('Michelin')||/michelin|tasting|fine/i.test(p.d+kindOf(p).sub),'splurge spots'],
+ [/\brestaurants?\b|\bfood\b|\beat\b|\bdinner\b|\blunch\b|hungry/,p=>kindOf(p).k==='E','places to eat'],
+ [/\bbars?\b|drinks?|mezcal|cocktails?|cantinas?|beer|rooftops?/,p=>kindOf(p).k==='D'||/rooftop|bar\b|cantina/i.test(p.n+kindOf(p).sub),'drink spots'],
+ [/museums?|sights?|see\b|sightseeing|art\b|history/,p=>kindOf(p).k==='S','things to see'],
+ [/lucha|wrestl/,p=>p.id==='arena','lucha libre'],
+ [/shows?|events?|nightlife|dancing|salsa|music|mariachi|party|parties|club/,p=>kindOf(p).k==='X'||/salsa|mariachi|club|party/i.test(p.d+kindOf(p).sub),'shows & nights out'],
+ [/shop|shopping|markets?|souvenir/,p=>kindOf(p).k==='M'||/market|mercado/i.test(p.n),'shopping & markets'],
+ [/day trips?|pyramids?|teotihuac|balloon|out of (the )?city/,p=>kindOf(p).k==='T','day trips'],
+ [/\bwalks?\b|stroll|wander|neighbou?rhoods?/,p=>kindOf(p).k==='W','walks'],
+ [/\bnye\b|new year|ano nuevo/,p=>p.tags.includes('NYE')||['castizo','fonico','angelparty','grapes','rooftop','supra','toledo'].includes(p.id),'NYE options']];
+const AREAQ=[['rc',/\broma\b|condesa|hipodromo|near (the )?hotel|near uliv/],['centro',/centro|zocalo|downtown|historic/],['juarez',/juarez|reforma|angel\b/],['chapu',/polanco|chapultepec/],['coy',/coyoacan|san angel|frida/],['south',/xochimilco|jamaica|del valle/]];
+const DAYQ=[['d1',/\bsat(urday)?\b|\b26(th)?\b|first day|arrival|day 1\b/],['d2',/\bsun(day)?\b|\b27(th)?\b|day 2\b/],['d3',/\bmon(day)?\b|\b28(th)?\b|day 3\b/],['d4',/\btue(s|sday)?\b|\b29(th)?\b|day 4\b/],['d5',/\bwed(nesday)?\b|\b30(th)?\b|day 5\b/],['d6',/\bthu(rs|rsday)?\b|\b31(st)?\b|nye day|day 6\b/],['d7',/\bfri(day)?\b|jan(uary)? 1|last day|day 7\b|departure/]];
+const tripDay=()=>{const n=new Date(),f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City'}).format(n);const m={'2026-12-26':'d1','2026-12-27':'d2','2026-12-28':'d3','2026-12-29':'d4','2026-12-30':'d5','2026-12-31':'d6','2027-01-01':'d7'};return m[f]||null};
+const askCard=p=>{const w=where(p.id),src=SRC(p),K=kindOf(p);return `<div class="acard" style="--kc:${K.col}"><div class="acm"><span class="kind">${K.label}</span>${K.sub?`<span class="ksub">${esc(K.sub)}</span>`:''}</div><b>${esc(p.n)}</b><div class="acs"><span>${esc(p.a)}</span><span class="far">${far(p)}</span><span class="chip ${src[1]}">${src[0]}</span>${w?`<span class="chip rs">${dlabel(w.day)}${w.res?' · '+fmtT(w.res.t):' · '+slabel(w.slot)}</span>`:''}</div><div class="btns"><button class="b sm ${w?'':'pri'}" data-add="${p.id}">${w?'Move':'+ Add'}</button>${learnBtn(p)}${tixBtn(p)}</div></div>`};
+const cards=(ps,max=8)=>ps.slice(0,max).map(askCard).join('')+(ps.length>max?`<p class="amore">…and ${ps.length-max} more. Try narrowing it down, like adding “walkable” or a neighborhood.</p>`:'');
+const dayList=k=>{const its=dayItems(k).filter(x=>!x.cont&&x.p.id!=='air');if(!its.length)return '<p>Nothing planned yet.</p>';return '<ul class="aday">'+SLOTS.map(([sl,l])=>{const xs=its.filter(x=>x.slot===sl);return xs.length?`<li><span>${l}</span><div>${xs.map(x=>`<a href="#${k}" data-ask-go="${k}">${x.w.res?`<b>${fmtT(x.w.res.t)}</b> `:''}${esc(shortN(x.p))}</a>`).join('')}</div></li>`:''}).join('')+'</ul>'};
+function answer(q){
+  const n=norm(q).replace(/[’']/g,"'").trim(),A=all().filter(p=>p.id!=='air');
+  if(!n)return '';
+  if(/^(hi|hey|hello|hola|yo)\b|^help\b|what can you/.test(n))return `<p>Ask me things like:</p><ul class="alist">${SUGS.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  if(/flight|airport|plane|land|depart|leave for|terminal/.test(n))return `<p><b>Out:</b> Sat Dec 26, DL 9070 (Aeroméxico AM 615) PHX 1:01 PM → MEX 5:20 PM, Terminal 2. Allow about 1.5–2 hours from landing to ULIV.</p><p><b>Home:</b> Fri Jan 1, DL 9067 (AM 614) MEX 8:50 AM, Terminal 2. Leave ULIV by 5:15 AM. Schedule the Uber the night before.</p>`;
+  if(/reserv|booking|booked|resy|opentable/.test(n)&&!/how|add|make/.test(n)){const r=A.map(p=>[p,where(p.id)]).filter(([,w])=>w&&w.res).sort((a,b)=>a[1].day.localeCompare(b[1].day)||tmin(a[1].res.t)-tmin(b[1].res.t));
+    return r.length?`<p>You have ${r.length} reservation${r.length>1?'s':''}:</p><ul class="alist">${r.map(([p,w])=>`<li><b>${dlabel(w.day)} · ${fmtT(w.res.t)}</b> ${esc(shortN(p))}${w.res.party?' for '+w.res.party:''}${w.res.conf?' · '+esc(w.res.conf):''}</li>`).join('')}</ul>`:'<p>No reservations yet. Tap 🍽 Reservation on any day to paste one from Resy or OpenTable.</p>'}
+  if(/open|free time|empty|gaps?|nothing planned|availab/.test(n)&&!/open (on|late)|is .* open/.test(n)){const g=[];DAYS.forEach(([k])=>{if(k==='d7')return;SLOTS.forEach(([sl,l])=>{if(k==='d1'&&sl==='am')return;if(!dayItems(k).some(x=>x.slot===sl&&x.p.id!=='air'))g.push(dlabel(k)+' '+l.toLowerCase())})});
+    return g.length?`<p>These slots are still empty:</p><ul class="alist">${g.map(x=>`<li>${x}</li>`).join('')}</ul><p>Want ideas? Ask something like “walkable bars” or “Roma taco spots”.</p>`:'<p>Every slot has at least one plan. You’re fully booked!</p>'}
+  // specific place
+  const hit=A.map(p=>[p,norm(shortN(p)),norm(p.n)]).filter(([,a,b])=>(a.length>3&&n.includes(a))||(b.length>3&&n.includes(b))).sort((x,y)=>y[1].length-x[1].length)[0];
+  if(hit&&!/ideas|places|spots|options|list/.test(n)){const p=hit[0],w=where(p.id),t=TIX[p.id];
+    return `<p><b>${esc(p.n)}</b>: ${esc(p.d)}</p><p>${esc(p.a)} · ${far(p)}${p.t?' · plan about '+esc(p.t):''}. ${SRC(p)[0]}.${t?' Tickets: '+esc(t[0])+'.':''}${p.closed&&p.closed.length?' Closed '+p.closed.map(k=>DAYS.find(d=>d[0]===k)[1]).join(', ')+' on your dates.':''} ${w?`It’s on your plan for <b>${dlabel(w.day)} ${w.res?'at '+fmtT(w.res.t):slabel(w.slot).toLowerCase()}</b>.`:'It’s not on your plan yet.'}</p>${askCard(p)}`}
+  // day questions
+  let dk=null;if(/today|tonight/.test(n))dk=tripDay()||'d1';else if(/tomorrow/.test(n)){const t=tripDay();dk=t?'d'+Math.min(7,+t[1]+1):'d1'}else{const d=DAYQ.find(([,r])=>r.test(n));if(d)dk=d[0]}
+  const topic=TOPICS.filter(([r])=>r.test(n)),area=AREAQ.find(([,r])=>r.test(n));
+  if(dk&&!topic.length){return `<p><b>${dlabel(dk)}: ${esc(dayTitle(dk))}</b></p>${dayList(dk)}<p class="amore"><a href="#${dk}" data-ask-go="${dk}">Open ${dlabel(dk)} ↗</a></p>`}
+  // filters
+  let ps=A,bits=[];
+  if(/friend|suggested|recommended|recs?\b/.test(n)&&!/online/.test(n)){ps=ps.filter(p=>p.tags.includes('Friend pick'));bits.push('friend-suggested')}
+  else if(/online|you found|research/.test(n)){ps=ps.filter(p=>!p.mine&&!p.tags.includes('Friend pick'));bits.push('online-suggested')}
+  if(topic.length){ps=ps.filter(p=>topic.some(([,f])=>f(p)))}
+  if(area){ps=ps.filter(p=>hoodOf(p)===area[0]);bits.push('in '+AREAS.find(a=>a[0]===area[0])[1])}
+  if(/walk(able|ing distance)|close|near(by)?|nearest|closest/.test(n)&&!(topic.length&&topic[0][2]==='walks'&&!/walkable/.test(n))){ps=ps.filter(walkable);bits.push('walkable from ULIV')}
+  if(/ticket|book ahead|need to book|reserve|sell out/.test(n)){ps=ps.filter(p=>TIX[p.id]||p.tags.some(t=>/book|NYE/i.test(t)));bits.push('that need tickets or booking')}
+  if(/haven'?t|not (yet )?(added|planned)|unplanned|left|still/.test(n)){ps=ps.filter(p=>!where(p.id));bits.push('not planned yet')}
+  else if(/planned|on (our|the) (plan|itinerary)|we (added|chose|picked)|already/.test(n)){ps=ps.filter(p=>where(p.id));bits.push('already planned')}
+  if(dk){ps=ps.filter(p=>{const w=where(p.id);return w&&w.day===dk});bits.push('on '+dlabel(dk))}
+  if(/free\b|cheap|budget/.test(n)){ps=ps.filter(p=>/free/i.test((TIX[p.id]||[''])[0]+p.d)||kindOf(p).k==='W');bits.push('free or cheap')}
+  const filtered=topic.length||area||bits.length;
+  if(!filtered){const words=n.split(/\s+/).filter(w=>w.length>3&&!/what|where|tell|about|show|give|some|that|have|with|there|good|best|place|places|spots/.test(w));
+    ps=words.length?A.filter(p=>words.some(w=>norm(p.n+' '+p.d+' '+p.a+' '+kindOf(p).sub).includes(w))):[];
+    if(!ps.length)return `<p>I couldn’t match that to anything on your list. I know your ideas, days, tickets, reservations and flights. Try one of these:</p>`;
+    return `<p>Here’s what mentions “${esc(words.join(' '))}”:</p>${cards(ps.sort((a,b)=>(km(a)??99)-(km(b)??99)))}`}
+  const label=(topic.length?topic.map(t=>t[2]).join(' & '):'ideas');
+  if(!ps.length&&bits.includes('not planned yet'))return `<p>Everything matching that is already on your plan. Nice.</p>`;
+  if(!ps.length)return `<p>No ${label} ${bits.join(', ')} on your list.${bits.length?' Try loosening the filters.':''}</p>`;
+  ps=ps.sort((a,b)=>(!!where(a.id))-(!!where(b.id))||(km(a)??99)-(km(b)??99));
+  const pl=ps.filter(p=>where(p.id)).length;
+  return `<p>${ps.length} ${label}${bits.length?' '+bits.join(', '):''}${pl&&!/already planned/.test(bits.join())?`. ${pl} ${pl>1?'are':'is'} already on your plan`:''}. Ones you haven’t added come first, closest first:</p>${cards(ps)}`;
+}
+const chatlog=()=>$('chatlog');
+function say(who,html){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=html;chatlog().appendChild(d);requestAnimationFrame(()=>{const L=chatlog();L.scrollTop=who==='bot'?Math.max(0,d.offsetTop-L.offsetTop-60):L.scrollHeight})}
+function renderSugs(){$('chatsug').innerHTML=SUGS.map(x=>`<button type="button">${esc(x)}</button>`).join('')}
+function ask(q){q=q.trim();if(!q)return;say('me',esc(q));const a=answer(q);say('bot',a);if(/couldn’t match/.test(a))say('bot',`<div class="chatsug inl">${SUGS.slice(0,4).map(x=>`<button type="button">${esc(x)}</button>`).join('')}</div>`)}
+function openChat(){lastFocus=document.activeElement;lockScroll(true);$('chat').classList.add('on');if(!chatlog().children.length){say('bot','<p>Hola! I know everything on your trip list: friend picks, online finds, your days, tickets and reservations. What do you want to know?</p>');renderSugs()}setTimeout(()=>$('chatq').focus({preventScroll:true}),250)}
+function closeChat(){$('chat').classList.remove('on');lockScroll(false)}
+$('askfab').onclick=openChat;$('chatx').onclick=closeChat;
+$('chat').addEventListener('click',e=>{if(e.target.id==='chat'){closeChat();return}
+  const sb=e.target.closest('.chatsug button');if(sb){ask(sb.textContent);return}
+  const g=e.target.closest('[data-ask-go]');if(g){e.preventDefault();closeChat();curDay=g.dataset.askGo;showAll=false;location.hash='#'+curDay;return}});
+$('chatform').addEventListener('submit',e=>{e.preventDefault();const q=$('chatq').value;$('chatq').value='';ask(q)});
 /* ---------- reservations ---------- */
 let rId=null,rDay='d1';
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
