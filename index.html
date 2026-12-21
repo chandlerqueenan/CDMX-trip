@@ -130,6 +130,7 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--pink)}
 <main class="wrap page" id="itin">
   <div class="days" id="days" role="tablist" aria-label="Trip days"></div>
   <div class="legend" id="legend"></div>
+  <div id="tripnote"></div>
   <div id="dayview"></div>
 </main>
 
@@ -653,6 +654,13 @@ body.locked .askfab{display:none}
 .chatin input{flex:1;min-width:0;border:0;background:#fbf3f5;border-radius:99px;padding:13px 16px;font:500 16px 'Plus Jakarta Sans',sans-serif;color:var(--ink)}
 .chatin .b{width:48px;height:48px;border-radius:50%;padding:0;font-size:20px;flex:none}
 </style>
+<style>
+.bnote{background:linear-gradient(135deg,#fff4e6,#ffeaf3);border:1px solid #ffd2b8;border-radius:22px;padding:18px;margin:6px 0 16px;box-shadow:var(--sh)}
+.bnh{display:flex;gap:12px;align-items:center}.bnh>span{font-size:30px}.bnh b{font-size:17px;letter-spacing:-.01em}.bnh p{font-size:13px;color:var(--mute);margin-top:2px}
+.bnp{font-size:13.5px;color:#4b4057;margin:10px 0 0}
+.bnote .alist{font-size:14px;margin-top:8px}.bnote .alist b{color:var(--pinkink)}
+.bnote .btns{margin-top:14px}
+</style>
 <script>
 {
 /* ---------- data ---------- */
@@ -685,7 +693,7 @@ arena:k=>k==='d2'?'Lucha libre: Sunday’s family show usually starts at 5 pm.':
 casaazul:k=>k==='d6'?'Casa Azul is open 10–2 only today. Book an early slot.':k==='d5'?'Casa Azul is open late tonight (5:15–9 pm) for Noche de Museos.':'Casa Azul sells timed tickets online only. Book your slot.',
 jardin:k=>['d1','d2'].includes(k)?'Coyoacán’s weekend street stalls and markets are out today.':'Weekday Coyoacán: fewer street stalls, but the restaurants and plazas are lively.',
 teo:()=>'Teotihuacán: book a round-trip driver and arrive at the 8 am opening. Bring sunscreen and water.',
-balloon:()=>'Balloon: expect a pickup around 5 am, so plan an early night before.',
+balloon:()=>'Balloon (Tonalli Tour): your ticket time is 4:45 AM. Check whether that’s hotel pickup or meeting at Teotihuacán, about an hour’s drive. Early night the day before.',
 xochi:()=>'Xochimilco: the boat is MXN 750/hr per boat, paid at the dock. Go in daylight.',
 sanluis:k=>k==='d2'?'Salón San Luis is usually closed on Sundays.':'Salón San Luis: arrive early and dress smart-casual.',
 garibaldi:()=>'Garibaldi: Uber door to door, and tip mariachis per song.',
@@ -723,7 +731,7 @@ const I=[
 ['artes','Coyoacán artisan market','market','Coyoacán',19.3489,-99.1618,'Mercado de Artesanías Coyoacán','Textiles, alebrijes, masks and souvenirs.','1 h',['Friend pick'],[],['d2','pm',2]],
 ['coyoacana','La Coyoacana','bar','Coyoacán',19.3484,-99.1601,'La Coyoacana cantina Coyoacán','A classic old-school cantina, usually with live mariachi. Songs are paid per tune.','1.5 h',['Friend pick'],[],['d2','pm',3]],
 ['teo','Teotihuacán pyramids','trip','50 km NE',19.6925,-98.8438,'Zona Arqueológica de Teotihuacán','Climb the Sun and Moon pyramids. Open daily 8–5, MXN 210 entry. Take a hired driver, not the bus.','Full day',['Friend pick','Book a driver'],[],['d3','am',1]],
-['balloon','Sunrise balloon over Teotihuacán','trip','Teotihuacán',19.6950,-98.8550,'hot air balloon Teotihuacan','Float over the pyramids at dawn with a 5 am pickup. A once-in-a-lifetime couple thing.','Half day',['Book ahead'],[],null],
+['balloon','Sunrise balloon over Teotihuacán','trip','Teotihuacán',19.6950,-98.8550,'Tonalli Tour Teotihuacan hot air balloon','Booked with Tonalli Tour: balloon flight over the pyramids at sunrise. This is your Teotihuacán visit.','Half day',['Booked'],[],null],
 ['xochi','Xochimilco trajineras','trip','Xochimilco',19.2860,-99.1030,'Embarcadero Cuemanco Xochimilco','Colorful boats on ancient canals, with floating mariachis, micheladas and elotes passing by.','3 h',[],[],null],
 ['puebla','Puebla & Cholula','trip','2 h east',19.0414,-98.2063,'Cholula Puebla','Talavera tiles, mole poblano, and a church on top of a giant pyramid. A long but great day.','Full day',[],[],null],
 ['tepoz','Tepoztlán','trip','1.5 h south',18.9850,-99.0990,'Tepoztlán Morelos','Hike up to the Tepozteco temple, then wander a magic-town market with huge micheladas.','Full day',[],[],null],
@@ -1156,6 +1164,7 @@ function rowHTML(p,n,i,x){
 }
 function renderItin(refit){
   $('mapholder').appendChild($('mapwrap'));
+  renderBalloonNote();
   renderDays();
   if(showAll){
     $('dayview').innerHTML=DAYS.map(([k,w,n,t])=>{const xs=dayUniq(k);return `<button class="allday" data-go="${k}"><div class="date">${DATE[k]}</div><h3>${esc(dayTitle(k))}</h3><p class="ddesc" style="margin:-4px 0 8px;font-size:13.5px">${esc(autoDesc(k))}</p><ol>${(FIXED[k]||[]).map(f=>`<li><span>Flight</span>${esc(f[1].split('·')[1]||f[1])}</li>`).join('')}${xs.map(x=>`<li><span>${x.w.res?fmtT(x.w.res.t):x.w.slots.length>1?(x.w.slots.length===3?'All day':slabel(x.slot)+' +'):slabel(x.slot)}</span>${esc(x.p.n)} <em style="font-style:normal;color:${kindOf(x.p).col};font-size:12px;font-weight:700">${kindOf(x.p).label}</em></li>`).join('')||(FIXED[k]?'':'<li style="color:var(--mute)">Nothing planned yet</li>')}</ol></button>`}).join('');
@@ -1368,6 +1377,34 @@ function endDrag(cancel){if(!drag)return;const d=drag;drag=null;d.ghost.remove()
   renderAll(false)}
 document.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pid)endDrag(false)});
 document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pid)endDrag(true)});
+/* ---------- one-time: balloon booking ---------- */
+const BAL_RES={t:'04:45',party:2,conf:'Tripadvisor BR-1473267039 · Tonalli Tour',link:''};
+function balloonPlan(){
+  const moves=[],cnt={};const add=(k,sl)=>{cnt[k+sl]=(cnt[k+sl]||dayItems(k).filter(x=>x.slot===sl&&!x.cont).length)+1};
+  const tw=where('teo');
+  const tue=dayUniq('d4').map(x=>x.p).filter(p=>p.id!=='balloon'&&p.id!=='teo');
+  tue.forEach(p=>{const w=where(p.id);
+    const order=w.slot==='nt'?['d5','d2','d1','d3']:['d3','d5','d2','d6'];
+    let to=order.find(k=>!(p.closed||[]).includes(k))||'d5';
+    moves.push({id:p.id,p,from:w,to})});
+  return {moves,teo:tw};
+}
+function renderBalloonNote(){
+  const el=$('tripnote');if(!el)return;
+  if(S.days._balloon){el.innerHTML='';return}
+  const {moves,teo}=balloonPlan();
+  el.innerHTML=`<div class="bnote"><div class="bnh"><span>🎈</span><div><b>Balloon booked for Tue Dec 29</b><p>Tonalli Tour · 4:45 AM · 2 adults · BR-1473267039</p></div></div>
+  <p class="bnp">Here’s the update. Nothing changes until you tap Apply.</p>
+  <ul class="alist"><li><b>Add</b> the balloon to Tuesday morning at 4:45 AM</li>${teo?`<li><b>Remove</b> the Teotihuacán day on ${dlabel(teo.day)}. The balloon is your visit.</li>`:''}${moves.map(m=>`<li><b>Move</b> ${esc(shortN(m.p))} from Tue ${slabel(m.from.slot).toLowerCase()} → ${dlabel(m.to)} ${slabel(m.from.slot).toLowerCase()}${m.p.id==='arena'?' (Sunday show)':''}</li>`).join('')}</ul>
+  <p class="bnp">Late-night plans skip Monday because of the early pickup. Tuesday afternoon and night stay open so you can rest. You can drag or Move anything afterward.</p>
+  <div class="btns"><button class="b pri" id="balapply" type="button">Apply changes</button><button class="b" id="balskip" type="button">Dismiss</button></div></div>`;
+  $('balapply').onclick=()=>{const {moves,teo}=balloonPlan();
+    if(teo)put('plan','teo',{day:null});
+    moves.forEach(m=>{const n=dayItems(m.to).filter(x=>x.slot===m.from.slot&&!x.cont).length;put('plan',m.p.id,{day:m.to,slot:m.from.slot,slots:m.from.slots.length>1?m.from.slots:[m.from.slot],o:n+1,...(m.from.res?{res:m.from.res}:{})})});
+    put('plan','balloon',{day:'d4',slot:'am',slots:['am'],o:0,res:BAL_RES});
+    put('days','_balloon',{t:'',done:1});curDay='d4';showAll=false;location.hash='#d4';toast('Balloon added and Tuesday cleared');renderAll(false)};
+  $('balskip').onclick=()=>{put('days','_balloon',{t:'',done:1});renderAll(false)};
+}
 /* ---------- trip assistant ---------- */
 const SUGS=['Taco spots friends suggested','What’s on Tuesday?','What needs tickets?','Walkable bars near ULIV','Where do we have open time?','Our reservations','Tell me about La Once Mil','Coyoacán ideas we haven’t added'];
 const TOPICS=[
