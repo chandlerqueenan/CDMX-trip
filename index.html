@@ -670,9 +670,9 @@ body.locked .askfab{display:none}
 .mustbar{background:linear-gradient(120deg,#ff3d8b,#ff7a45 60%,#ffa24a);color:#fff;border-radius:20px;padding:14px 16px;margin:0 0 14px;box-shadow:0 10px 26px rgba(255,80,90,.25)}
 .mustbar b{font-size:17px;display:block}.mustbar>span{font-size:13px;opacity:.9}
 .mustbar div{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.mustbar button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.22);color:#fff;border-radius:99px;padding:7px 12px;font:700 13.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
-.mustbar button.ok{background:#fff;color:#c2185b}
-.mustbar small{font-weight:600;opacity:.85}
+.mustbar button{border:0;background:#fff;color:#c2185b;box-shadow:0 2px 8px rgba(120,20,40,.15);border-radius:99px;padding:7px 12px;font:700 13.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.mustbar button.ok{background:#fff}
+.mustbar small{font-weight:600;color:#8a6070}
 </style>
 <script>
 {
@@ -1290,7 +1290,7 @@ const AREAS=[
 const hoodOf=p=>{if(kindOf(p).k==='T'||/km|h east|h south|Teotihuac/.test(p.a||''))return 'trip';const h=AREAS.find(h=>h[3].includes(p.a));return h?h[0]:'any'};
 let bview='list';
 $('viewsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bview=b.dataset.v;document.querySelectorAll('#viewsw button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBuild();});
-$('ideas').addEventListener('click',e=>{const b=e.target.closest('[data-mj]');if(!b)return;e.stopPropagation();const t=document.querySelector(`.idea [data-itog="${b.dataset.mj}"]`);if(!t)return;const dt=t.closest('details');if(dt)dt.open=true;const r=t.closest('.idea');if(!r.classList.contains('open'))t.click();else reveal(r)},true);
+$('ideas').addEventListener('click',e=>{const b=e.target.closest('[data-mj]');if(!b)return;e.stopPropagation();const w=where(b.dataset.mj);if(w){openRow=b.dataset.mj;curDay=w.day;showAll=false;location.hash='#'+w.day;setTimeout(()=>{const r=document.querySelector(`#dayview .row[data-id="${b.dataset.mj}"]`);if(r){r.classList.add('open');reveal(r)}},350);return}const t=document.querySelector(`.idea [data-itog="${b.dataset.mj}"]`);if(!t)return;const dt=t.closest('details');if(dt)dt.open=true;const r=t.closest('.idea');if(!r.classList.contains('open'))t.click();else reveal(r)},true);
 $('hoodnav').addEventListener('click',e=>{const b=e.target.closest('[data-hj]');if(b){const t=$('hood-'+b.dataset.hj);if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-140,behavior:'smooth'})}});
 function hoodHTML(list){
   const out=[],nav=[];
@@ -1310,7 +1310,7 @@ function renderBuild(){
   $('rc').textContent=open.length?`${open.length} ideas to choose from · tap + to add`:'';
   if(bview==='hood'){const [h,n]=hoodHTML(list);$('hoodnav').innerHTML=n;$('rc').textContent='Group stops in the same area into one day to cut Uber time.';$('ideas').innerHTML=h;return}
   $('hoodnav').innerHTML='';
-  const mh=all().filter(must).sort((a,b)=>FR[b.id][0]-FR[a.id][0]);const mb=mh.length&&!$('q').value.trim()&&grp==='all'&&!Object.values(tog).some(Boolean)?`<div class="mustbar"><b>🔥 Must hits</b><span>Places more than one friend told you about</span><div>${mh.map(p=>{const w=where(p.id);return `<button type="button" data-mj="${p.id}" class="${w?'ok':''}">${esc(shortN(p))} <small>${FR[p.id][0]}×${w?' · '+dlabel(w.day):''}</small></button>`}).join('')}</div></div>`:'';
+  const mh=all().filter(must).sort((a,b)=>FR[b.id][0]-FR[a.id][0]);const mb=mh.length&&!$('q').value.trim()&&grp==='all'&&!Object.values(tog).some(Boolean)?`<div class="mustbar"><b>🔥 Must hits</b><span>Places more than one friend told you about. Tap one to see it.</span><div>${mh.map(p=>{const w=where(p.id);return `<button type="button" data-mj="${p.id}" class="${w?'ok':''}">${w?'✓ ':''}${esc(shortN(p))} <small>${FR[p.id][0]} friends${w?' · '+dlabel(w.day):' · not planned'}</small></button>`}).join('')}</div></div>`:'';
   $('ideas').innerHTML=mb+(open.map(ideaRow).join('')||`<p class="none">${done.length?'You’ve planned everything here.':'Nothing matches. Try another word or tab.'}</p>`)+(done.length?`<div class="donebox"><button class="donehead" id="donetog" aria-expanded="${showDone}">✓ Already in your plan (${done.length})<span>${showDone?'Hide':'Show'}</span></button>${showDone?done.map(ideaRow).join(''):''}</div>`:'');
 }
 $('ideas').addEventListener('click',e=>{
