@@ -663,6 +663,17 @@ body.locked .askfab{display:none}
 .bnote .alist{font-size:14px;margin-top:8px}.bnote .alist b{color:var(--pinkink)}
 .bnote .btns{margin-top:14px}
 </style>
+<style>
+.chip.must{background:linear-gradient(120deg,#ff3d8b,#ff7a45);color:#fff;font-weight:800;margin-left:6px}
+.row.must:not(.cont),.idea.must:not(.done){box-shadow:0 0 0 2px #ff7a45,0 8px 24px rgba(255,90,80,.18)}
+.frsay{background:#fff4ec;border-left:3px solid #ff7a45;border-radius:10px;padding:8px 12px;font-size:14px;font-style:italic;color:#5a3a2e;margin:8px 0}
+.mustbar{background:linear-gradient(120deg,#ff3d8b,#ff7a45 60%,#ffa24a);color:#fff;border-radius:20px;padding:14px 16px;margin:0 0 14px;box-shadow:0 10px 26px rgba(255,80,90,.25)}
+.mustbar b{font-size:17px;display:block}.mustbar>span{font-size:13px;opacity:.9}
+.mustbar div{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mustbar button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.22);color:#fff;border-radius:99px;padding:7px 12px;font:700 13.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.mustbar button.ok{background:#fff;color:#c2185b}
+.mustbar small{font-weight:600;opacity:.85}
+</style>
 <script>
 {
 /* ---------- data ---------- */
@@ -768,24 +779,35 @@ const I=[
 ['supra','Supra Roma Rooftop','night','Roma Norte',19.4171,-99.1613,'Supra Roma Rooftop, Álvaro Obregón 151','Friends’ NYE pick with 360° views. Last year: open bar till 2 am and fireworks.','All night',['Friend pick','NYE','Book ahead'],[],null],
 ['toledo','Toledo Rooftop','night','Juárez',19.4214,-99.1668,'Toledo Rooftop, Toledo 39, Juárez','Friends’ other NYE pick: rooftop restaurant and cocktails with DJs.','All night',['Friend pick','NYE','Book ahead'],[],null],
 ['castillo','Castillo de Chapultepec','sight','Chapultepec',19.4204,-99.1816,'Castillo de Chapultepec','A hilltop castle with stained glass and city views. Go early.','1.5 h',['Friend pick'],['d3'],['d5','am',1]],
-['antro','Museo Nacional de Antropología','sight','Chapultepec',19.4260,-99.1863,'Museo Nacional de Antropología','The Aztec Sun Stone and a giant collection. Great prep for the pyramids.','2 h',[],['d3'],['d5','am',2]],
+['antro','Museo Nacional de Antropología','sight','Chapultepec',19.4260,-99.1863,'Museo Nacional de Antropología','The Aztec Sun Stone and a giant collection. Great prep for the pyramids.','2 h',['Friend pick'],['d3'],['d5','am',2]],
 ['lago','Rowboats on Lago de Chapultepec','chill','Chapultepec',19.4219,-99.1866,'Lago de Chapultepec paseo en lancha','Rent a pedal or rowboat for half an hour. Cute and cheap.','45 min',[],[],null],
 ['carcamo','Cárcamo de Dolores','sight','Chapultepec 2nd section',19.4116,-99.2056,'Cárcamo de Dolores','A hidden waterworks with a Diego Rivera mural underwater and a giant Tlaloc fountain.','45 min',[],['d3'],null],
 ['barragan','Casa Luis Barragán','sight','Tacubaya',19.4106,-99.1933,'Casa Luis Barragán','A UNESCO-listed modernist home bathed in pink light. Book online well ahead, around MXN 800 for foreigners.','1 h',['Book ahead'],[],null],
 ['angel','Walk Paseo de la Reforma','walk','Juárez',19.4270,-99.1677,'Ángel de la Independencia','Walk the grand boulevard to the golden Ángel de la Independencia.','1 h',['Friend pick'],[],['d5','pm',1]],
-['polanco','Polanco & Av. Masaryk','walk','Polanco',19.4318,-99.1935,'Avenida Presidente Masaryk Polanco','The polished financial district, with Parque Lincoln and shopping.','2 h',['Friend pick'],[],['d5','pm',2]],
+['polanco','Polanco & Av. Masaryk','walk','Polanco',19.4318,-99.1935,'Avenida Presidente Masaryk Polanco','Polanco’s polished streets and Parque Lincoln. Fun fact: Masaryk is the priciest street in Latin America, CDMX’s Beverly Hills.','2 h',['Friend pick'],[],['d5','pm',2]],
 ['soumaya','Museo Soumaya + Jumex','sight','Nuevo Polanco',19.4406,-99.2047,'Museo Soumaya','A shimmering silver building and free entry, with contemporary art at Jumex next door.','1.5 h',['Free'],[],null],
-['pujol','Pujol','eat','Polanco',19.4318,-99.1950,'Pujol Tennyson 133','Enrique Olvera’s two-Michelin-star tasting menu with the famous aged mole. Book far ahead.','3 h',['Michelin','Book ahead'],[],null],
+['pujol','Pujol','eat','Polanco',19.4318,-99.1950,'Pujol Tennyson 133','Enrique Olvera’s two-Michelin-star tasting menu with the famous aged mole. Book far ahead.','3 h',['Friend pick','Michelin','Book ahead'],[],null],
 ['quintonil','Quintonil','eat','Polanco',19.4300,-99.1925,'Quintonil Newton 55','The other two-star, a bright modern-Mexican tasting menu.','3 h',['Michelin','Book ahead'],[],null],
 ['oncemil','La Once Mil','taco','Roma Norte',19.4196,-99.1585,'La Once Mil Orizaba 83 Roma Norte','Friends’ MUST TRY: Michelin-starred boujee tacos at about MXN 120–335 each. Expect a wait.','1.5 h',['Friend pick','Michelin'],[],['d3','nt',1]],
-['expendio','Expendio de Maíz','eat','Roma',19.4177,-99.1595,'Expendio de Maíz Sin Nombre','Michelin-starred: no menu, just masa-driven dishes off the comal until you say stop.','1.5 h',['Michelin'],[],null],
+['expendio','Expendio de Maíz Sin Nombre','eat','Roma Norte',19.4177,-99.1595,'Expendio de Maíz Sin Nombre','Walk-in only. No menu: dishes come off the comal in rounds and you stay as long as you want.','1.5 h',['Friend pick','Michelin'],[],null],
 ['rosetta','Rosetta','eat','Roma Norte',19.4195,-99.1622,'Rosetta restaurante Colima 166','Elena Reygadas’ Michelin-starred restaurant in a dreamy old mansion.','2 h',['Michelin','Book ahead'],[],null],
 ['panrosetta','Panadería Rosetta','eat','Roma Norte',19.4193,-99.1625,'Panadería Rosetta Colima 179','Get the guava roll. The line moves fast.','30 min',[],[],['d6','am',1]],
 ['contramar','Contramar','eat','Roma Norte',19.4189,-99.1681,'Contramar Durango 200','A buzzy seafood lunch: tuna tostadas and pescado a la talla.','2 h',['Book ahead'],[],['d6','pm',1]],
-['lardo','Lardo','eat','Condesa',19.4140,-99.1780,'Lardo Agustín Melgar 6','A Mediterranean-ish brunch favorite near ULIV.','1 h',[],[],null],
+['lardo','Lardo','eat','Condesa',19.4140,-99.1780,'Lardo Agustín Melgar 6','Mediterranean-meets-Mexican favorite near ULIV. Try the squash blossoms.','1 h',['Friend pick'],[],null],
 ['orinoco','Taquería Orinoco','taco','Hipódromo / Roma',19.4155,-99.1665,'Taquería Orinoco Av. Yucatán 3','Monterrey-style tacos (pastor, res, chicharrón) with a famously hot salsa.','30 min',['Friend pick'],[],null],
 ['farol','El Farolito','taco','Condesa',19.4097,-99.1760,'Tacos El Farolito Condesa','Friends’ al pastor pick, a short walk from ULIV.','30 min',['Friend pick'],[],['d1','nt',1]],
-['delvalle','Tacos del Valle','taco','Del Valle',null,null,'Tacos del Valle Ciudad de México','Friends’ al pastor pick.','30 min',['Friend pick'],[],null],
+['delvalle','Tacos del Valle','taco','Roma Norte',19.4180,-99.1625,'Tacos del Valle Álvaro Obregón 130 Roma Norte','Monterrey-style trompo tacos at a retro counter, with a Michelin Bib Gourmand. Order the Tijuanita: carne asada, cheese, avocado and crispy potato sticks.','45 min',['Friend pick'],[],null],
+['ticuchi','Ticuchi','eat','Polanco',19.4335,-99.1935,'Ticuchi Petrarca 254 Polanco','Enrique Olvera’s dark, moody mezcal bar and restaurant with Oaxacan-inspired plates. Evenings only.','2 h',['Friend pick','Book ahead'],[],null],
+['maximo','Máximo','eat','Roma Norte',19.4185,-99.1600,'Máximo Bistrot Álvaro Obregón 65 Roma Norte','Contemporary Mexican, one of Roma’s big-night dinners. Reserve ahead.','2 h',['Friend pick','Book ahead'],[],null],
+['turix','El Turix','taco','Polanco',19.4296,-99.2006,'El Turix Emilio Castelar 212 Polanco','Tiny counter for Yucatán cochinita pibil tacos and panuchos. Cheap and fast.','30 min',['Friend pick'],[],null],
+['jennis','Jenni’s Quesadillas','eat','Roma Norte',19.4204,-99.1579,'Jenni’s Quesadillas Mérida Colima Roma Norte','Street stand at Mérida & Colima making blue-corn quesadillas to order. Pesos only, and it can sell out.','30 min',['Friend pick'],[],null],
+['guero','Tacos Hola El Güero','taco','Hipódromo',19.4120,-99.1690,'Tacos Hola El Güero Ámsterdam 135','Guisado tacos since 1968, with stews kept warm in clay pots. Order at the counter. Closes 9 pm on weekdays and earlier on weekends.','30 min',['Friend pick'],[],null],
+['bufala','Fratelli La Bufala','eat','Polanco',19.4300,-99.1960,'Fratelli La Bufala Galileo 31 Polanco','Neapolitan pizza, pasta and burrata for when you’re craving Italian.','1.5 h',['Friend pick'],[],null],
+['sede','Sede Café (horchata latte)','eat','Centro',null,null,'Sede Café Ciudad de México','Coffee chain famous for its “dirty horchata” (horchata latte). Grab one by the Zócalo while you walk around.','20 min',['Friend pick'],[],null],
+['pendulo','Cafebrería El Péndulo Condesa','eat','Condesa',19.4110,-99.1740,'Cafebrería El Péndulo Nuevo León 115 Condesa','Restaurant inside a bookshop, close to ULIV. Gabby says the mole is fire.','1 h',['Friend pick'],[],null],
+['juice','Fresh orange juice','eat','CDMX',null,null,'jugo de naranja natural','Gabby’s tip: get fresh-squeezed jugo de naranja from a juice stand or market. It tastes different than in the US.','10 min',['Friend pick'],[],null],
+['artesanias','Mercado de Artesanías (Londres 154)','market','Juárez',19.4255,-99.1620,'Mercado de Artesanías Londres 154 Juárez','Huge souvenir market: cheap, lots of choice, and most vendors take card.','1 h',['Friend pick'],[],null],
+
 ['atarantados','Tacos Atarantados','taco','Roma',null,null,'Tacos Atarantados Roma','Friends’ al pastor pick. Tacos with attitude.','30 min',['Friend pick'],[],null],
 ['bonvi','La Bonvi','taco','CDMX',null,null,'La Bonvi tacos','Friends’ boujee-tacos pick.','1 h',['Friend pick'],[],null],
 ['remolkito','El Remolkito','taco','CDMX',null,null,'El Remolkito tacos Ciudad de México','Friends’ sirloin-taco pick.','30 min',['Friend pick'],[],null],
@@ -813,7 +835,7 @@ const I=[
 ['angelparty','Free street party at the Ángel','holiday','Reforma',19.4270,-99.1677,'Ángel de la Independencia','Last NYE the city threw a free electronic-music party on Reforma at the Ángel, 6 pm to 2 am. The 2026 plan hadn’t been announced as of late November.','A few hours',['NYE','Free'],['d1','d2','d3','d4','d5','d7'],null],
 ['grapes','12 grapes at midnight','holiday','Wherever you are',null,null,'','One grape per chime, one wish each. Red underwear for love, yellow for money.','Midnight',['NYE'],['d1','d2','d3','d4','d5','d7'],['d6','nt',2]]
 ];
-const KEEP=new Set('casaazul jardin mercoy artes coyoacana teo balloon xochi zocalo luces templo torre bellas ballet moro huequito garibaldi arena sanluis mano limantour mauro handshake carajillo la20 supra toledo castizo fonico angelparty grapes castillo antro barragan angel polanco pujol oncemil panrosetta contramar lardo orinoco farol delvalle atarantados bonvi remolkito fishers califa pmex roma rooftop'.split(' '));
+const KEEP=new Set('ticuchi maximo turix jennis guero bufala sede pendulo juice artesanias expendio casaazul jardin mercoy artes coyoacana teo balloon xochi zocalo luces templo torre bellas ballet moro huequito garibaldi arena sanluis mano limantour mauro handshake carajillo la20 supra toledo castizo fonico angelparty grapes castillo antro barragan angel polanco pujol oncemil panrosetta contramar lardo orinoco farol delvalle atarantados bonvi remolkito fishers califa pmex roma rooftop'.split(' '));
 const P=I.map(a=>({id:a[0],n:a[1],c:a[2],a:a[3],lat:a[4],lng:a[5],q:a[6],d:a[7],t:a[8],tags:a[9],closed:a[10],def:a[11]})).filter(p=>KEEP.has(p.id));
 const tq=P.find(p=>p.id==='teo');if(tq)tq.def=['d3','am',1,['am','pm']];
 const BOOK=[
@@ -876,6 +898,22 @@ const put=(col,id,val)=>{S[col][id]=val;saveLocal();if(DB){DB.doc(col+'/'+id).se
 const gmap=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((p.q||p.n)+', Ciudad de México');
 const uber=p=>'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]='+p.lat+'&dropoff[longitude]='+p.lng+'&dropoff[nickname]='+encodeURIComponent(p.n);
 const all=()=>P.concat(Object.entries(S.custom).filter(([,v])=>v&&v.n).map(([id,v])=>({id,n:String(v.n).slice(0,80),c:CAT[v.c]?v.c:'mine',a:v.r?'Reservation':'Your idea',lat:null,lng:null,q:v.q||'',d:v.r?'Reservation you added.':'Added by you.',t:'',tags:['Yours'],closed:[],def:null,mine:1})));
+const FR={
+oncemil:[3,'“Best taco spot. You get a beer while you wait. Put your name in early!” · “A must.”'],
+delvalle:[2,'“The Tijuanita taco was life changing. A must hit in CDMX.”'],
+polanco:[2,'“Masaryk is the most expensive street in Latin America lol, our Beverly Hills.”'],
+pujol:[1,'“Absolutely 10/10. Food was fab and service is over the top.” Favorite: the pork.'],
+expendio:[1,'“Such a cool experience. Walk in only, food comes on rotation.”'],
+ticuchi:[1,'“Fab spot in Polanco.”'],
+jennis:[1,'“So good & easy! Squash blossom quesadilla was best.”'],
+lardo:[1,'“Really yummy spot!”'],
+pendulo:[1,'Gabby: “Fire mole.”'],
+antro:[1,'“You cannot miss it, it’s so nice!”'],
+artesanias:[1,'“So much, it’s cheap, and most vendors take card.”'],
+sede:[1,'“Try the horchata latte.”']};
+const must=p=>(FR[p.id]||[0])[0]>=2;
+const mustChip=p=>must(p)?`<span class="chip must">🔥 Must hit · ${FR[p.id][0]} friends</span>`:'';
+const frSay=p=>FR[p.id]?`<p class="frsay">${esc(FR[p.id][1])}</p>`:'';
 const SRC=p=>p.mine?['Your idea','me']:p.tags.includes('Friend pick')?['Friend suggestion','fr']:['Online suggestion','on'];
 const find=id=>byId[id]||all().find(p=>p.id===id);
 const where=id=>{const o=S.plan[id];let w;if(o){if(!o.day)return null;w=o}else{const p=byId[id];if(!(p&&p.def))return null;w={day:p.def[0],slot:p.def[1],o:p.def[2],slots:p.def[3]}}let sl=(Array.isArray(w.slots)&&w.slots.length?w.slots:[w.slot]).filter(s=>['am','pm','nt'].includes(s));if(!sl.length)sl=['pm'];sl=['am','pm','nt'].filter(s=>sl.includes(s));return {day:w.day,o:w.o,slot:sl[0],slots:sl,res:w.res&&w.res.t?w.res:null}};
@@ -903,7 +941,17 @@ if($('picado'))$('picado').innerHTML=Array.from({length:60},(_,i)=>`<path d="M${
 
 /* ---------- kinds ---------- */
 const KINDS={E:['Eat','#e8590c'],D:['Drink','#7a3ff0'],S:['See','#2350d8'],X:['Show & events','#d4006f'],W:['Walk around','#0b87b8'],M:['Shop & markets','#0a8f6a'],T:['Day trip','#a0561a']};
-const KMAP=`casaazul|S|Museum · Frida’s house
+const KMAP=`ticuchi|E|Mezcal bar & Oaxacan plates
+maximo|E|Contemporary Mexican
+turix|E|Cochinita pibil tacos
+jennis|E|Street quesadillas
+guero|E|Guisado tacos
+bufala|E|Italian · pizza
+sede|E|Coffee · horchata latte
+pendulo|E|Bookshop café · mole
+juice|E|Fresh juice
+artesanias|M|Souvenir market
+casaazul|S|Museum · Frida’s house
 jardin|W|Plazas & street stalls
 mercoy|E|Market food · tostadas
 artes|M|Crafts market
@@ -1162,8 +1210,8 @@ $('days').addEventListener('click',e=>{const b=e.target.closest('button');if(b)l
 function rowHTML(p,n,i,x){
   if(x&&x.cont)return `<div class="row cont" style="--kc:${kindOf(p).col}"><div class="rowh" style="cursor:default"><span class="num" style="background:${kindOf(p).col};opacity:.45">${n||'•'}</span><span><strong style="color:var(--mute)">↳ ${esc(shortN(p))}</strong><span class="sub">Still going from the ${slabel(x.w.slots[0]).toLowerCase()}</span></span><span></span></div></div>`;
   const o=openRow===p.id;
-  return `<div class="row ${o?'open':''}" data-id="${p.id}" style="--kc:${kindOf(p).col}"><button class="rowh" data-tog="${p.id}" aria-expanded="${o}"><span class="num" style="background:${kindOf(p).col}">${n||'•'}</span><span><span class="krow">${kindPill(p)}</span><strong>${esc(p.n)}</strong><span class="sub">${resChip(x)}<span>${esc(p.a)}</span><span class="far">${far(p)}</span>${tixChip(p)}</span></span><span class="chev">›</span></button><span class="grip" data-grip="${p.id}" aria-label="Drag to reorder" role="button">⠿</span>
-  <div class="rowb"><p>${esc(p.d)}</p>${x&&x.w.slots.length>1?`<p style="font-size:13.5px;color:var(--pinkink);font-weight:600;margin-top:-6px">${slotsLabel(x.w.slots)}</p>`:''}${x&&x.w.res?`<p class="resline"><b>Reserved ${fmtT(x.w.res.t)}</b>${x.w.res.party?` · party of ${x.w.res.party}`:''}${x.w.res.conf?` · ${esc(x.w.res.conf)}`:''}</p>`:''}${tixLine(p)}<div class="btns">${x&&x.w.res&&x.w.res.link?`<a class="b sm pri" href="${esc(x.w.res.link)}" target="_blank" rel="noopener">${/opentable/i.test(x.w.res.link)?'Open in OpenTable':/resy/i.test(x.w.res.link)?'Open in Resy':'Open reservation'} ↗</a>`:''}${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-res="${p.id}">${x&&x.w.res?'Edit reservation':'Add reservation'}</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
+  return `<div class="row ${o?'open':''} ${must(p)?'must':''}" data-id="${p.id}" style="--kc:${kindOf(p).col}"><button class="rowh" data-tog="${p.id}" aria-expanded="${o}"><span class="num" style="background:${kindOf(p).col}">${n||'•'}</span><span><span class="krow">${kindPill(p)}${mustChip(p)}</span><strong>${esc(p.n)}</strong><span class="sub">${resChip(x)}<span>${esc(p.a)}</span><span class="far">${far(p)}</span>${tixChip(p)}</span></span><span class="chev">›</span></button><span class="grip" data-grip="${p.id}" aria-label="Drag to reorder" role="button">⠿</span>
+  <div class="rowb"><p>${esc(p.d)}</p>${frSay(p)}${x&&x.w.slots.length>1?`<p style="font-size:13.5px;color:var(--pinkink);font-weight:600;margin-top:-6px">${slotsLabel(x.w.slots)}</p>`:''}${x&&x.w.res?`<p class="resline"><b>Reserved ${fmtT(x.w.res.t)}</b>${x.w.res.party?` · party of ${x.w.res.party}`:''}${x.w.res.conf?` · ${esc(x.w.res.conf)}`:''}</p>`:''}${tixLine(p)}<div class="btns">${x&&x.w.res&&x.w.res.link?`<a class="b sm pri" href="${esc(x.w.res.link)}" target="_blank" rel="noopener">${/opentable/i.test(x.w.res.link)?'Open in OpenTable':/resy/i.test(x.w.res.link)?'Open in Resy':'Open reservation'} ↗</a>`:''}${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-res="${p.id}">${x&&x.w.res?'Edit reservation':'Add reservation'}</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
 }
 function renderItin(refit){
   $('mapholder').appendChild($('mapwrap'));
@@ -1228,10 +1276,10 @@ function match(p,ignoreGroup){
   return true;
 }
 function ideaRow(p){const w=where(p.id),[sl,sc]=SRC(p),o=openIdea===p.id;
-  return `<div class="idea ${o?'open':''} ${w?'done':''}" style="--kc:${kindOf(p).col}"><div class="ih"><button class="main" data-itog="${p.id}" aria-expanded="${o}"><strong>${esc(p.n)}</strong><span class="krow">${kindPill(p)}</span><span class="desc">${esc(p.d)}</span><span class="sub"><span class="far">${far(p)}</span><span class="chip ${sc}">${sl}</span>${tixChip(p)}</span></button>${w?`<button class="add done" data-add="${p.id}" aria-label="Planned for ${dlabel(w.day)}, tap to move">✓ ${dlabel(w.day)}<br>${slotsLabel(w.slots)}</button>`:`<button class="add" data-qadd="${p.id}" aria-label="Add ${esc(p.n)}">+</button>`}</div>
-  <div class="ib">${p.t?`<p class="plan4">Plan for about ${esc(p.t)}</p>`:''}${tixLine(p)}<div class="btns">${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}<button class="b sm" data-star="${p.id}">${S.stars[p.id]?'★ Saved':'☆ Save'}</button>${p.mine?`<button class="b sm" data-del="${p.id}">Delete</button>`:''}</div></div></div>`}
+  return `<div class="idea ${o?'open':''} ${w?'done':''} ${must(p)?'must':''}" style="--kc:${kindOf(p).col}"><div class="ih"><button class="main" data-itog="${p.id}" aria-expanded="${o}"><strong>${esc(p.n)}</strong><span class="krow">${kindPill(p)}${mustChip(p)}</span><span class="desc">${esc(p.d)}</span><span class="sub"><span class="far">${far(p)}</span><span class="chip ${sc}">${sl}</span>${tixChip(p)}</span></button>${w?`<button class="add done" data-add="${p.id}" aria-label="Planned for ${dlabel(w.day)}, tap to move">✓ ${dlabel(w.day)}<br>${slotsLabel(w.slots)}</button>`:`<button class="add" data-qadd="${p.id}" aria-label="Add ${esc(p.n)}">+</button>`}</div>
+  <div class="ib">${frSay(p)}${p.t?`<p class="plan4">Plan for about ${esc(p.t)}</p>`:''}${tixLine(p)}<div class="btns">${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}<button class="b sm" data-star="${p.id}">${S.stars[p.id]?'★ Saved':'☆ Save'}</button>${p.mine?`<button class="b sm" data-del="${p.id}">Delete</button>`:''}</div></div></div>`}
 const AREAS=[
- ['rc','Roma & Condesa','Home turf: tacos, bars and leafy streets, all walkable.',['Roma','Roma Norte','Roma Sur','Condesa','Hipódromo / Roma','Doctores']],
+ ['rc','Roma & Condesa','Home turf: tacos, bars and leafy streets, all walkable.',['Roma','Roma Norte','Roma Sur','Condesa','Hipódromo','Hipódromo / Roma','Doctores']],
  ['centro','Centro Histórico','Zócalo, Bellas Artes, cantinas and the old city.',['Centro','Zócalo','Centro / Juárez','Centro norte','Guerrero','Santa María','Buenavista','Tabacalera']],
  ['juarez','Juárez & Reforma','Cocktail bars and the Angel, between Roma and Centro.',['Juárez','Reforma','San Rafael']],
  ['chapu','Chapultepec & Polanco','The big park, Anthropology museum and fancy dinners.',['Polanco','Nuevo Polanco','Chapultepec','Chapultepec 2nd section','Tacubaya']],
@@ -1242,6 +1290,7 @@ const AREAS=[
 const hoodOf=p=>{if(kindOf(p).k==='T'||/km|h east|h south|Teotihuac/.test(p.a||''))return 'trip';const h=AREAS.find(h=>h[3].includes(p.a));return h?h[0]:'any'};
 let bview='list';
 $('viewsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bview=b.dataset.v;document.querySelectorAll('#viewsw button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBuild();});
+$('ideas').addEventListener('click',e=>{const b=e.target.closest('[data-mj]');if(!b)return;e.stopPropagation();const t=document.querySelector(`.idea [data-itog="${b.dataset.mj}"]`);if(!t)return;const dt=t.closest('details');if(dt)dt.open=true;const r=t.closest('.idea');if(!r.classList.contains('open'))t.click();else reveal(r)},true);
 $('hoodnav').addEventListener('click',e=>{const b=e.target.closest('[data-hj]');if(b){const t=$('hood-'+b.dataset.hj);if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-140,behavior:'smooth'})}});
 function hoodHTML(list){
   const out=[],nav=[];
@@ -1256,12 +1305,13 @@ function hoodHTML(list){
 function renderBuild(){
   const base=all().filter(p=>p.id!=='air');
   $('groups').innerHTML=GROUPS.map(([k,n])=>{const c=base.filter(p=>!where(p.id)&&match(p,true)&&(k==='all'||groupOf(p)===k)).length;return `<button role="tab" data-g="${k}" aria-selected="${grp===k}">${n}<small>${c}</small></button>`}).join('');
-  const list=base.filter(p=>match(p)).sort((a,b)=>(isFriend(b)-isFriend(a))||((km(a)??60)-(km(b)??60)));
+  const list=base.filter(p=>match(p)).sort((a,b)=>(must(b)-must(a))||(isFriend(b)-isFriend(a))||((km(a)??60)-(km(b)??60)));
   const open=list.filter(p=>!where(p.id)),done=list.filter(p=>where(p.id));
   $('rc').textContent=open.length?`${open.length} ideas to choose from · tap + to add`:'';
   if(bview==='hood'){const [h,n]=hoodHTML(list);$('hoodnav').innerHTML=n;$('rc').textContent='Group stops in the same area into one day to cut Uber time.';$('ideas').innerHTML=h;return}
   $('hoodnav').innerHTML='';
-  $('ideas').innerHTML=(open.map(ideaRow).join('')||`<p class="none">${done.length?'You’ve planned everything here.':'Nothing matches. Try another word or tab.'}</p>`)+(done.length?`<div class="donebox"><button class="donehead" id="donetog" aria-expanded="${showDone}">✓ Already in your plan (${done.length})<span>${showDone?'Hide':'Show'}</span></button>${showDone?done.map(ideaRow).join(''):''}</div>`:'');
+  const mh=all().filter(must).sort((a,b)=>FR[b.id][0]-FR[a.id][0]);const mb=mh.length&&!$('q').value.trim()&&grp==='all'&&!Object.values(tog).some(Boolean)?`<div class="mustbar"><b>🔥 Must hits</b><span>Places more than one friend told you about</span><div>${mh.map(p=>{const w=where(p.id);return `<button type="button" data-mj="${p.id}" class="${w?'ok':''}">${esc(shortN(p))} <small>${FR[p.id][0]}×${w?' · '+dlabel(w.day):''}</small></button>`}).join('')}</div></div>`:'';
+  $('ideas').innerHTML=mb+(open.map(ideaRow).join('')||`<p class="none">${done.length?'You’ve planned everything here.':'Nothing matches. Try another word or tab.'}</p>`)+(done.length?`<div class="donebox"><button class="donehead" id="donetog" aria-expanded="${showDone}">✓ Already in your plan (${done.length})<span>${showDone?'Hide':'Show'}</span></button>${showDone?done.map(ideaRow).join(''):''}</div>`:'');
 }
 $('ideas').addEventListener('click',e=>{
   if(e.target.closest('#donetog')){showDone=!showDone;renderBuild();return}
@@ -1409,7 +1459,7 @@ function renderBalloonNote(){
   $('balskip').onclick=()=>{put('days','_balloon',{t:'',done:1});renderAll(false)};
 }
 /* ---------- trip assistant ---------- */
-const SUGS=['Taco spots friends suggested','What’s on Tuesday?','What needs tickets?','Walkable bars near ULIV','Where do we have open time?','Our reservations','Tell me about La Once Mil','Coyoacán ideas we haven’t added'];
+const SUGS=['Must hits','Taco spots friends suggested','What’s on Tuesday?','What needs tickets?','Walkable bars near ULIV','Where do we have open time?','Our reservations','Tell me about La Once Mil','Coyoacán ideas we haven’t added'];
 const TOPICS=[
  [/\btacos?\b|pastor|taqueri/,p=>p.c==='taco'||/taco/i.test(kindOf(p).sub+' '+p.n),'taco spots'],
  [/seafood|\bfish|mariscos/,p=>/seafood|fish|marisc|ceviche|tostada/i.test(p.n+' '+p.d+' '+kindOf(p).sub),'seafood spots'],
@@ -1448,6 +1498,7 @@ function answer(q){
   let dk=null;if(/today|tonight/.test(n))dk=tripDay()||'d1';else if(/tomorrow/.test(n)){const t=tripDay();dk=t?'d'+Math.min(7,+t[1]+1):'d1'}else{const d=DAYQ.find(([,r])=>r.test(n));if(d)dk=d[0]}
   const topic=TOPICS.filter(([r])=>r.test(n)),area=AREAQ.find(([,r])=>r.test(n));
   if(dk&&!topic.length){return `<p><b>${dlabel(dk)}: ${esc(dayTitle(dk))}</b></p>${dayList(dk)}<p class="amore"><a href="#${dk}" data-ask-go="${dk}">Open ${dlabel(dk)} ↗</a></p>`}
+  if(/must|multiple friends|more than one|top picks|can'?t miss/.test(n)){const mh=A.filter(must).sort((a,b)=>FR[b.id][0]-FR[a.id][0]);return `<p>🔥 ${mh.length} places came up from more than one friend:</p>${cards(mh)}`}
   // filters
   let ps=A,bits=[];
   if(/friend|suggested|recommended|recs?\b/.test(n)&&!/online/.test(n)){ps=ps.filter(p=>p.tags.includes('Friend pick'));bits.push('friend-suggested')}
