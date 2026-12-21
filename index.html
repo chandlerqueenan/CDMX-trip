@@ -650,6 +650,7 @@ body.locked .askfab{display:none}
 .chatsug{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 2px;scrollbar-width:none;touch-action:pan-x}
 .chatsug.inl{padding:0;flex-wrap:wrap}
 .chatsug button{flex:none;border:1.5px solid #ffc2d9;background:#fff;color:var(--pinkink);border-radius:99px;padding:7px 12px;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.msg.think{display:flex;gap:5px;width:auto;padding:14px 16px}.msg.think span{width:7px;height:7px;border-radius:50%;background:#e9a9c4;animation:thk 1s infinite}.msg.think span:nth-child(2){animation-delay:.15s}.msg.think span:nth-child(3){animation-delay:.3s}@keyframes thk{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 .chatin{display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px)}
 .chatin input{flex:1;min-width:0;border:0;background:#fbf3f5;border-radius:99px;padding:13px 16px;font:500 16px 'Plus Jakarta Sans',sans-serif;color:var(--ink)}
 .chatin .b{width:48px;height:48px;border-radius:50%;padding:0;font-size:20px;flex:none}
@@ -1474,8 +1475,32 @@ function answer(q){
 const chatlog=()=>$('chatlog');
 function say(who,html){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=html;chatlog().appendChild(d);requestAnimationFrame(()=>{const L=chatlog();L.scrollTop=who==='bot'?Math.max(0,d.offsetTop-L.offsetTop-60):L.scrollHeight})}
 function renderSugs(){$('chatsug').innerHTML=SUGS.map(x=>`<button type="button">${esc(x)}</button>`).join('')}
-function ask(q){q=q.trim();if(!q)return;say('me',esc(q));const a=answer(q);say('bot',a);if(/couldn’t match/.test(a))say('bot',`<div class="chatsug inl">${SUGS.slice(0,4).map(x=>`<button type="button">${esc(x)}</button>`).join('')}</div>`)}
-function openChat(){lastFocus=document.activeElement;lockScroll(true);$('chat').classList.add('on');if(!chatlog().children.length){say('bot','<p>Hola! I know everything on your trip list: friend picks, online finds, your days, tickets and reservations. What do you want to know?</p>');renderSugs()}setTimeout(()=>$('chatq').focus({preventScroll:true}),250)}
+const AI_URL='';
+let chatHist=[];
+function tripCtx(){
+  const now=new Intl.DateTimeFormat('en-US',{timeZone:'America/Mexico_City',dateStyle:'full',timeStyle:'short'}).format(new Date());
+  const L=[`Now in Mexico City: ${now}.`,'Flights: out Sat Dec 26 DL 9070 (Aeroméxico AM 615) PHX 1:01 PM → MEX 5:20 PM, Terminal 2. Home Fri Jan 1 DL 9067 (AM 614) MEX 8:50 AM, Terminal 2; leave ULIV by 5:15 AM.',
+   'Days: '+DAYS.map(([k])=>`${k}=${dlabel(k)} "${dayTitle(k)}"`).join('; '),
+   'IDEAS (id | name | type | area | distance from ULIV | source | plan | tickets | closed on | about):'];
+  all().filter(p=>p.id!=='air').forEach(p=>{const w=where(p.id),K=kindOf(p),t=TIX[p.id];
+    L.push([p.id,p.n,K.label+(K.sub?' · '+K.sub:''),p.a,far(p),SRC(p)[0],w?`${dlabel(w.day)} ${w.slots.map(slabel).join('+')}${w.res?` reserved ${fmtT(w.res.t)}${w.res.party?' for '+w.res.party:''}${w.res.conf?' ('+w.res.conf+')':''}`:''}`:'not planned',booked(p)?'booked':t?t[0]:'',(p.closed||[]).map(dlabel).join(' '),p.d].join(' | '))});
+  return L.join('\n');
+}
+function mdLite(t){
+  const ids=[];let h=esc(t).replace(/\[\[([a-z0-9]+)\]\]/gi,(m,id)=>{const p=find(id);if(!p)return '';if(!ids.includes(id))ids.push(id);return ''});
+  h=h.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<)]+)/g,'<a href="$1" target="_blank" rel="noopener">link ↗</a>');
+  const out=[];let ul=null;h.split(/\n/).forEach(line=>{const m=/^\s*[-•]\s+(.*)/.exec(line);if(m){if(!ul){ul=[];out.push(ul)}ul.push(m[1])}else{ul=null;if(line.trim())out.push(line)}});
+  return out.map(x=>Array.isArray(x)?`<ul class="alist">${x.map(i=>`<li>${i}</li>`).join('')}</ul>`:`<p>${x}</p>`).join('')+ids.slice(0,6).map(id=>askCard(find(id))).join('');
+}
+async function ask(q){q=q.trim();if(!q)return;say('me',esc(q));
+  if(!AI_URL){const a=answer(q);say('bot',a);if(/couldn’t match/.test(a))say('bot',`<div class="chatsug inl">${SUGS.slice(0,4).map(x=>`<button type="button">${esc(x)}</button>`).join('')}</div>`);return}
+  const d=document.createElement('div');d.className='msg bot think';d.innerHTML='<span></span><span></span><span></span>';chatlog().appendChild(d);chatlog().scrollTop=chatlog().scrollHeight;
+  try{const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,ctx:tripCtx(),history:chatHist.slice(-8)})});
+    const j=await r.json();d.remove();if(!r.ok||!j.text)throw new Error(j.error||'AI error');
+    chatHist.push({role:'user',content:q},{role:'assistant',content:j.text});say('bot',mdLite(j.text));
+  }catch(e){d.remove();say('bot','<p class="amore">The AI didn’t answer, so here’s the built-in answer instead.</p>'+answer(q))}
+}
+function openChat(){lastFocus=document.activeElement;lockScroll(true);$('chat').classList.add('on');if(!chatlog().children.length){say('bot',AI_URL?'<p>Hola! I’m your AI trip assistant. I know your whole plan and can look things up live, like hours, events and what’s open. Ask me anything.</p>':'<p>Hola! I know everything on your trip list: friend picks, online finds, your days, tickets and reservations. What do you want to know?</p>');renderSugs()}setTimeout(()=>$('chatq').focus({preventScroll:true}),250)}
 function closeChat(){$('chat').classList.remove('on');lockScroll(false)}
 $('askfab').onclick=openChat;$('chatx').onclick=closeChat;
 $('chat').addEventListener('click',e=>{if(e.target.id==='chat'){closeChat();return}
