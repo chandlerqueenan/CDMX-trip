@@ -655,6 +655,7 @@ body.locked .askfab{display:none}
 .chatin .b{width:48px;height:48px;border-radius:50%;padding:0;font-size:20px;flex:none}
 </style>
 <style>
+.chip.ok{background:#e3f6ee;color:#0a7d55;font-weight:800}
 .bnote{background:linear-gradient(135deg,#fff4e6,#ffeaf3);border:1px solid #ffd2b8;border-radius:22px;padding:18px;margin:6px 0 16px;box-shadow:var(--sh)}
 .bnh{display:flex;gap:12px;align-items:center}.bnh>span{font-size:30px}.bnh b{font-size:17px;letter-spacing:-.01em}.bnh p{font-size:13px;color:var(--mute);margin-top:2px}
 .bnp{font-size:13.5px;color:#4b4057;margin:10px 0 0}
@@ -714,7 +715,7 @@ function dayNotes(k){
   dayUniq(k).filter(x=>x.w.res).sort((a,b)=>tmin(a.w.res.t)-tmin(b.w.res.t)).forEach(x=>out.push(`<li class="rs"><b>Reservation:</b> ${esc(shortN(x.p))} at ${fmtT(x.w.res.t)}${x.w.res.party?' for '+x.w.res.party:''}${x.w.res.conf?' · '+esc(x.w.res.conf):''}</li>`));
   (DNOTE[k]||[]).forEach(t=>out.push(`<li>${esc(t)}</li>`));
   its.forEach(p=>{const f=INOTE[p.id];if(f)out.push(`<li>${esc(f(k))}</li>`)});
-  its.filter(p=>TIX[p.id]&&TIX[p.id][1]).forEach(p=>out.push(`<li class="tk">Tickets for ${esc(shortN(p))}: ${esc(TIX[p.id][0])} · <a href="${TIX[p.id][1]}" target="_blank" rel="noopener">buy ↗</a></li>`));
+  its.filter(p=>TIX[p.id]&&TIX[p.id][1]&&!(where(p.id)||{}).res).forEach(p=>out.push(`<li class="tk">Tickets for ${esc(shortN(p))}: ${esc(TIX[p.id][0])} · <a href="${TIX[p.id][1]}" target="_blank" rel="noopener">buy ↗</a></li>`));
   return out.join('');
 }
 const FIXED={d1:[['pm','5:20 PM · Land at MEX Terminal 2','Immigration and bags, then about 30–45 min to ULIV']],d7:[['am','5:15 AM · Uber to the airport','About 25 min to T2. Flight DL 9067 departs at 8:50 AM']]};
@@ -865,7 +866,7 @@ function autoDesc(k){
   const L=a=>a.length===1?a[0]:a.length===2?a[0]+' and '+a[1]:a[0]+', '+a[1]+' and '+(a.length-2===1?a[2]:(a.length-2)+' more');
   const parts=SLOTS.map(([s])=>{const ns=its.filter(x=>x.slot===s&&x.w.slots.length===1).map(x=>shortN(x.p));return ns.length?L(ns)+(s==='am'?' in the morning':s==='pm'?' in the afternoon':' tonight'):''}).filter(Boolean);
   const multi=its.filter(x=>x.w.slots.length>1).map(x=>shortN(x.p)+(x.w.slots.length===3?' all day':' from '+slabel(x.w.slots[0]).toLowerCase()+' through '+slabel(x.w.slots[x.w.slots.length-1]).toLowerCase()));let d=cap(multi.concat(parts).join(', then '))+'.';
-  const ps=its.map(x=>x.p).filter(p=>p.lat!=null),mx=ps.reduce((m,p)=>km(p)>(m?km(m):-1)?p:m,null),tk=its.filter(x=>TIX[x.p.id]).length;
+  const ps=its.map(x=>x.p).filter(p=>p.lat!=null),mx=ps.reduce((m,p)=>km(p)>(m?km(m):-1)?p:m,null),tk=its.filter(x=>TIX[x.p.id]&&!x.w.res).length;
   const bits=[];if(mx)bits.push(km(mx)<1.6?'All walkable from ULIV':'Furthest stop '+far(mx).replace(/ · /,', '));if(tk)bits.push(tk+(tk>1?' need tickets':' needs tickets'));
   return d+(bits.length?' '+bits.join(' · ')+'.':'');
 }
@@ -1032,9 +1033,10 @@ fonico:['MXN 3,900 each',null,'Reserve directly with Fónico'],
 oncemil:['MXN 120–335 per taco',null,'Walk-in. Expect a wait'],
 handshake:['Reservation',null,'Book months ahead or try for a cancellation'],
 revolucion:['~MXN 120 each',null,'Glass elevator to the dome lookout']};
-const tixChip=p=>TIX[p.id]?`<span class="chip tk">${TIX[p.id][0]}</span>`:'';
-const tixLine=p=>{const t=TIX[p.id];return t?`<div class="tix">Tickets: ${t[0]}${t[2]?' · '+t[2]:''}</div>`:''};
-const tixBtn=p=>{const t=TIX[p.id];return t&&t[1]?`<a class="b sm dark" href="${t[1]}" target="_blank" rel="noopener">Buy tickets</a>`:''};
+const booked=p=>{const w=where(p.id);return !!(w&&w.res)};
+const tixChip=p=>booked(p)&&TIX[p.id]?`<span class="chip ok">Booked ✓</span>`:TIX[p.id]?`<span class="chip tk">${TIX[p.id][0]}</span>`:'';
+const tixLine=p=>{const t=TIX[p.id];return t&&!booked(p)?`<div class="tix">Tickets: ${t[0]}${t[2]?' · '+t[2]:''}</div>`:''};
+const tixBtn=p=>{const t=TIX[p.id];return t&&t[1]&&!booked(p)?`<a class="b sm dark" href="${t[1]}" target="_blank" rel="noopener">Buy tickets</a>`:''};
 const linkBtns=p=>p.lat!=null?`<a class="b sm pri" href="${appleDir(p)}" target="_blank" rel="noopener">Apple Maps</a><a class="b sm" href="${googleDir(p)}" target="_blank" rel="noopener">Google Maps</a>${walkable(p)?'':`<a class="b sm" href="${uber(p)}" target="_blank" rel="noopener">Uber</a>`}`:(p.q?`<a class="b sm pri" href="${appleQ(p)}" target="_blank" rel="noopener">Apple Maps</a><a class="b sm" href="${gmap(p)}" target="_blank" rel="noopener">Google Maps</a>`:'');
 
 /* ---------- map ---------- */
@@ -1452,7 +1454,7 @@ function answer(q){
   if(topic.length){ps=ps.filter(p=>topic.some(([,f])=>f(p)))}
   if(area){ps=ps.filter(p=>hoodOf(p)===area[0]);bits.push('in '+AREAS.find(a=>a[0]===area[0])[1])}
   if(/walk(able|ing distance)|close|near(by)?|nearest|closest/.test(n)&&!(topic.length&&topic[0][2]==='walks'&&!/walkable/.test(n))){ps=ps.filter(walkable);bits.push('walkable from ULIV')}
-  if(/ticket|book ahead|need to book|reserve|sell out/.test(n)){ps=ps.filter(p=>TIX[p.id]||p.tags.some(t=>/book|NYE/i.test(t)));bits.push('that need tickets or booking')}
+  if(/ticket|book ahead|need to book|reserve|sell out/.test(n)){ps=ps.filter(p=>!booked(p)&&(TIX[p.id]||p.tags.some(t=>/book|NYE/i.test(t))));bits.push('that need tickets or booking')}
   if(/haven'?t|not (yet )?(added|planned)|unplanned|left|still/.test(n)){ps=ps.filter(p=>!where(p.id));bits.push('not planned yet')}
   else if(/planned|on (our|the) (plan|itinerary)|we (added|chose|picked)|already/.test(n)){ps=ps.filter(p=>where(p.id));bits.push('already planned')}
   if(dk){ps=ps.filter(p=>{const w=where(p.id);return w&&w.day===dk});bits.push('on '+dlabel(dk))}
