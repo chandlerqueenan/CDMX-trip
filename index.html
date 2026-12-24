@@ -416,6 +416,19 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   <div class="chatsug" id="chatsug"></div>
   <form class="chatin" id="chatform" autocomplete="off"><input id="chatq" placeholder="e.g. taco places friends suggested" maxlength="200" enterkeyhint="send"><button class="b pri" type="submit" aria-label="Send">↑</button></form>
 </div></div>
+<div class="sheet" id="esheet" role="dialog" aria-modal="true" aria-labelledby="etitle"><div class="in">
+  <h3 id="etitle">Edit details</h3>
+  <div class="lbl">Name</div><input id="en" maxlength="80">
+  <div class="lbl">Type</div><select id="ec"></select>
+  <div class="lbl">Neighborhood <span class="opt0">(optional)</span></div><input id="ea" maxlength="60" placeholder="e.g. Roma Norte">
+  <div class="lbl">Address or map link <span class="opt0">(optional)</span></div><input id="eq" maxlength="300" placeholder="e.g. Ámsterdam 135, or paste a Google/Apple Maps link">
+  <div class="lbl">Details <span class="opt0">(optional)</span></div><textarea id="ed" rows="3" maxlength="500" placeholder="What it is, what to order, hours, anything to remember"></textarea>
+  <div class="lbl">Website or menu link <span class="opt0">(optional)</span></div><input id="eu" type="url" maxlength="300" placeholder="https://…">
+  <div class="lbl">How long to plan for <span class="opt0">(optional)</span></div><input id="et" maxlength="20" placeholder="e.g. 1.5 h">
+  <label class="echk"><input type="checkbox" id="efr"> A friend suggested this</label>
+  <div id="efrbox"><div class="lbl">What they said <span class="opt0">(optional)</span></div><input id="efn" maxlength="200" placeholder="e.g. Gabby: get the mole"></div>
+  <div class="foot"><span></span><span class="btns"><button class="b" id="ecancel" type="button">Cancel</button><button class="b pri" id="esave" type="button">Save</button></span></div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 
 
@@ -674,6 +687,13 @@ body.locked .askfab{display:none}
 .mustbar button.ok{background:#fff}
 .mustbar small{font-weight:600;color:#8a6070}
 </style>
+<style>
+#esheet input:not([type=checkbox]),#esheet select,#esheet textarea{width:100%;border:0;background:#fbf3f5;border-radius:14px;padding:12px 14px;font:500 16px 'Plus Jakarta Sans',sans-serif;color:var(--ink);box-sizing:border-box;-webkit-appearance:none;appearance:none}
+#esheet textarea{resize:vertical;min-height:80px}
+.opt0{font-weight:600;color:var(--mute)}
+.echk{display:flex;gap:10px;align-items:center;margin-top:16px;font-weight:700;font-size:15px}
+.echk input{width:22px;height:22px;accent-color:#ff3d8b}
+</style>
 <script>
 {
 /* ---------- data ---------- */
@@ -897,7 +917,7 @@ const saveLocal=()=>{try{localStorage.setItem('cdmx-v2',JSON.stringify(S))}catch
 const put=(col,id,val)=>{S[col][id]=val;saveLocal();if(DB){DB.doc(col+'/'+id).set(val).catch(()=>{})}};
 const gmap=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((p.q||p.n)+', Ciudad de México');
 const uber=p=>'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]='+p.lat+'&dropoff[longitude]='+p.lng+'&dropoff[nickname]='+encodeURIComponent(p.n);
-const all=()=>P.concat(Object.entries(S.custom).filter(([,v])=>v&&v.n).map(([id,v])=>({id,n:String(v.n).slice(0,80),c:CAT[v.c]?v.c:'mine',a:v.r?'Reservation':'Your idea',lat:null,lng:null,q:v.q||'',d:v.r?'Reservation you added.':'Added by you.',t:'',tags:['Yours'],closed:[],def:null,mine:1})));
+const all=()=>P.concat(Object.entries(S.custom).filter(([,v])=>v&&v.n).map(([id,v])=>({id,n:String(v.n).slice(0,80),c:CAT[v.c]?v.c:'mine',a:String(v.a||'').slice(0,60)||(v.r?'Reservation':'Your idea'),lat:null,lng:null,q:String(v.q||'').slice(0,300),d:String(v.d||'').slice(0,500)||(v.r?'Reservation you added. Tap Edit to add details.':'Added by you. Tap Edit to add details.'),t:String(v.t||'').slice(0,20),u:/^https?:\/\//.test(v.u||'')?String(v.u).slice(0,300):'',fn:String(v.fn||'').slice(0,200),tags:v.fr?['Friend pick']:['Yours'],closed:[],def:null,mine:1,fr:!!v.fr})));
 const FR={
 oncemil:[3,'“Best taco spot. You get a beer while you wait. Put your name in early!” · “A must.”'],
 delvalle:[2,'“The Tijuanita taco was life changing. A must hit in CDMX.”'],
@@ -913,8 +933,8 @@ artesanias:[1,'“So much, it’s cheap, and most vendors take card.”'],
 sede:[1,'“Try the horchata latte.”']};
 const must=p=>(FR[p.id]||[0])[0]>=2;
 const mustChip=p=>must(p)?`<span class="chip must">🔥 Must hit · ${FR[p.id][0]} friends</span>`:'';
-const frSay=p=>FR[p.id]?`<p class="frsay">${esc(FR[p.id][1])}</p>`:'';
-const SRC=p=>p.mine?['Your idea','me']:p.tags.includes('Friend pick')?['Friend suggestion','fr']:['Online suggestion','on'];
+const frSay=p=>FR[p.id]?`<p class="frsay">${esc(FR[p.id][1])}</p>`:p.fn?`<p class="frsay">${esc(p.fn)}</p>`:'';
+const SRC=p=>p.mine&&!p.fr?['Your idea','me']:p.tags.includes('Friend pick')?['Friend suggestion','fr']:['Online suggestion','on'];
 const find=id=>byId[id]||all().find(p=>p.id===id);
 const where=id=>{const o=S.plan[id];let w;if(o){if(!o.day)return null;w=o}else{const p=byId[id];if(!(p&&p.def))return null;w={day:p.def[0],slot:p.def[1],o:p.def[2],slots:p.def[3]}}let sl=(Array.isArray(w.slots)&&w.slots.length?w.slots:[w.slot]).filter(s=>['am','pm','nt'].includes(s));if(!sl.length)sl=['pm'];sl=['am','pm','nt'].filter(s=>sl.includes(s));return {day:w.day,o:w.o,slot:sl[0],slots:sl,res:w.res&&w.res.t?w.res:null}};
 const slotsLabel=a=>a.length===3?'All day':a.map(slabel).join(' + ');
@@ -1059,7 +1079,7 @@ castillo:['https://lugares.inah.gob.mx/en/node/4961','Official info'],
 antro:['https://lugares.inah.gob.mx/en/node/4955','Official info'],
 teo:['https://lugares.inah.gob.mx/en/node/5617','Official info']};
 const menuQ=p=>'https://www.google.com/search?q='+encodeURIComponent(shortN(p)+' Ciudad de México menú');
-const webBtns=p=>{const w=WEB[p.id],k=kindOf(p).k,food=k==='E'||k==='D';return (w?`<a class="b sm" href="${w[0]}" target="_blank" rel="noopener">${w[1]}</a>`:'')+(food&&!p.mine?`<a class="b sm" href="${menuQ(p)}" target="_blank" rel="noopener">Menu & photos</a>`:'')};
+const webBtns=p=>{const w=WEB[p.id],k=kindOf(p).k,food=k==='E'||k==='D';return (p.u?`<a class="b sm" href="${esc(p.u)}" target="_blank" rel="noopener">Website ↗</a>`:'')+(w?`<a class="b sm" href="${w[0]}" target="_blank" rel="noopener">${w[1]}</a>`:'')+(food&&!p.mine?`<a class="b sm" href="${menuQ(p)}" target="_blank" rel="noopener">Menu & photos</a>`:'')};
 /* ---------- tickets ---------- */
 const TM='https://www.ticketmaster.com.mx/search?q=';
 const TIX={
@@ -1086,7 +1106,8 @@ const booked=p=>{const w=where(p.id);return !!(w&&w.res)};
 const tixChip=p=>booked(p)&&TIX[p.id]?`<span class="chip ok">Booked ✓</span>`:TIX[p.id]?`<span class="chip tk">${TIX[p.id][0]}</span>`:'';
 const tixLine=p=>{const t=TIX[p.id];return t&&!booked(p)?`<div class="tix">Tickets: ${t[0]}${t[2]?' · '+t[2]:''}</div>`:''};
 const tixBtn=p=>{const t=TIX[p.id];return t&&t[1]&&!booked(p)?`<a class="b sm dark" href="${t[1]}" target="_blank" rel="noopener">Buy tickets</a>`:''};
-const linkBtns=p=>p.lat!=null?`<a class="b sm pri" href="${appleDir(p)}" target="_blank" rel="noopener">Apple Maps</a><a class="b sm" href="${googleDir(p)}" target="_blank" rel="noopener">Google Maps</a>${walkable(p)?'':`<a class="b sm" href="${uber(p)}" target="_blank" rel="noopener">Uber</a>`}`:(p.q?`<a class="b sm pri" href="${appleQ(p)}" target="_blank" rel="noopener">Apple Maps</a><a class="b sm" href="${gmap(p)}" target="_blank" rel="noopener">Google Maps</a>`:'');
+const isUrl=x=>/^https?:\/\//.test(x||'');
+const linkBtns=p=>p.mine&&isUrl(p.q)?`<a class="b sm pri" href="${esc(p.q)}" target="_blank" rel="noopener">Open map ↗</a>`:p.lat!=null?`<a class="b sm pri" href="${appleDir(p)}" target="_blank" rel="noopener">Apple Maps</a><a class="b sm" href="${googleDir(p)}" target="_blank" rel="noopener">Google Maps</a>${walkable(p)?'':`<a class="b sm" href="${uber(p)}" target="_blank" rel="noopener">Uber</a>`}`:(p.q?`<a class="b sm pri" href="${appleQ(p)}" target="_blank" rel="noopener">Apple Maps</a><a class="b sm" href="${gmap(p)}" target="_blank" rel="noopener">Google Maps</a>`:'');
 
 /* ---------- map ---------- */
 const svg=$('map'),K=9277,CO=Math.cos(19.4*Math.PI/180),L0=-99.23,T0=19.47,KM=K/111.2,MPU=1000/KM;
@@ -1211,7 +1232,7 @@ function rowHTML(p,n,i,x){
   if(x&&x.cont)return `<div class="row cont" style="--kc:${kindOf(p).col}"><div class="rowh" style="cursor:default"><span class="num" style="background:${kindOf(p).col};opacity:.45">${n||'•'}</span><span><strong style="color:var(--mute)">↳ ${esc(shortN(p))}</strong><span class="sub">Still going from the ${slabel(x.w.slots[0]).toLowerCase()}</span></span><span></span></div></div>`;
   const o=openRow===p.id;
   return `<div class="row ${o?'open':''} ${must(p)?'must':''}" data-id="${p.id}" style="--kc:${kindOf(p).col}"><button class="rowh" data-tog="${p.id}" aria-expanded="${o}"><span class="num" style="background:${kindOf(p).col}">${n||'•'}</span><span><span class="krow">${kindPill(p)}${mustChip(p)}</span><strong>${esc(p.n)}</strong><span class="sub">${resChip(x)}<span>${esc(p.a)}</span><span class="far">${far(p)}</span>${tixChip(p)}</span></span><span class="chev">›</span></button><span class="grip" data-grip="${p.id}" aria-label="Drag to reorder" role="button">⠿</span>
-  <div class="rowb"><p>${esc(p.d)}</p>${frSay(p)}${x&&x.w.slots.length>1?`<p style="font-size:13.5px;color:var(--pinkink);font-weight:600;margin-top:-6px">${slotsLabel(x.w.slots)}</p>`:''}${x&&x.w.res?`<p class="resline"><b>Reserved ${fmtT(x.w.res.t)}</b>${x.w.res.party?` · party of ${x.w.res.party}`:''}${x.w.res.conf?` · ${esc(x.w.res.conf)}`:''}</p>`:''}${tixLine(p)}<div class="btns">${x&&x.w.res&&x.w.res.link?`<a class="b sm pri" href="${esc(x.w.res.link)}" target="_blank" rel="noopener">${/opentable/i.test(x.w.res.link)?'Open in OpenTable':/resy/i.test(x.w.res.link)?'Open in Resy':'Open reservation'} ↗</a>`:''}${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-res="${p.id}">${x&&x.w.res?'Edit reservation':'Add reservation'}</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
+  <div class="rowb"><p>${esc(p.d)}</p>${frSay(p)}${x&&x.w.slots.length>1?`<p style="font-size:13.5px;color:var(--pinkink);font-weight:600;margin-top:-6px">${slotsLabel(x.w.slots)}</p>`:''}${x&&x.w.res?`<p class="resline"><b>Reserved ${fmtT(x.w.res.t)}</b>${x.w.res.party?` · party of ${x.w.res.party}`:''}${x.w.res.conf?` · ${esc(x.w.res.conf)}`:''}</p>`:''}${tixLine(p)}<div class="btns">${x&&x.w.res&&x.w.res.link?`<a class="b sm pri" href="${esc(x.w.res.link)}" target="_blank" rel="noopener">${/opentable/i.test(x.w.res.link)?'Open in OpenTable':/resy/i.test(x.w.res.link)?'Open in Resy':'Open reservation'} ↗</a>`:''}${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}</div><div class="btns" style="margin-top:8px">${p.lat!=null?`<button class="b sm" data-pin="${p.id}">Show on map</button>`:''}${p.mine?`<button class="b sm" data-edit="${p.id}">✎ Edit details</button>`:''}<button class="b sm" data-add="${p.id}">Move</button><button class="b sm" data-res="${p.id}">${x&&x.w.res?'Edit reservation':'Add reservation'}</button><button class="b sm" data-rm="${p.id}">Remove</button></div></div></div>`;
 }
 function renderItin(refit){
   $('mapholder').appendChild($('mapwrap'));
@@ -1232,6 +1253,7 @@ function renderItin(refit){
 }
 $('dayview').addEventListener('click',e=>{
   if(e.target.closest('[data-res]')){const r=e.target.closest('[data-res]').dataset.res;openRes(r==='new'?null:r);return}
+  if(e.target.closest('[data-edit]')){openEdit(e.target.closest('[data-edit]').dataset.edit);return}
   const t=e.target.closest('[data-tog],[data-mv],[data-rm],[data-pin],[data-build],[data-go],#maptog,#rename');if(!t)return;
   if(t.id==='rename'){const cur=dayTitle(curDay);$('tbox').innerHTML=`<form id="tform" class="tform"><input id="tinput" maxlength="60" aria-label="Day name" value="${esc(cur)}"><button class="b sm pri" type="submit">Save</button><button class="b sm" type="button" id="tcancel">Cancel</button><button class="b sm" type="button" id="treset">Use automatic name</button></form>`;const inp=$('tinput');inp.focus();inp.select();
     const done=v=>{put('days',curDay,{t:v});toast(v?'Renamed to '+v:'Back to automatic names');renderItin(false)};
@@ -1257,7 +1279,7 @@ $('groups').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('toggles').innerHTML=TOG.map(([k,n])=>`<button data-t="${k}" aria-pressed="false">${n}</button>`).join('');
 $('toggles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tog[b.dataset.t]=!tog[b.dataset.t];b.setAttribute('aria-pressed',!!tog[b.dataset.t]);renderBuild()});
 const learn=p=>'https://www.google.com/search?q='+encodeURIComponent(shortN(p)+' Mexico City');
-const learnBtn=p=>p.mine?'':`<a class="b sm" href="${learn(p)}" target="_blank" rel="noopener">Learn more ↗</a>`;
+const learnBtn=p=>p.mine&&/^(Reservation|Your idea)/.test(p.d)&&!p.a?'':`<a class="b sm" href="${learn(p)}" target="_blank" rel="noopener">Learn more ↗</a>`;
 $('tday').innerHTML=DAYS.map(([k,w,n])=>`<option value="${k}">${w} · ${n==='1'?'Jan 1':'Dec '+n}</option>`).join('');
 $('tslot').innerHTML=SLOTS.map(([s,l])=>`<option value="${s}">${l}</option>`).join('');
 $('tday').onchange=e=>{tDay=e.target.value;renderBuild()};
@@ -1265,7 +1287,7 @@ $('tslot').onchange=e=>{tSlot=e.target.value;renderBuild()};
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();renderBuild()});
 $('ccat').innerHTML=Object.entries(CAT).map(([k,[n]])=>`<option value="${k}" ${k==='mine'?'selected':''}>${n}</option>`).join('');
 $('customform').addEventListener('click',e=>{if(e.target.closest('[data-res]'))openRes(null)});
-$('customform').addEventListener('submit',e=>{e.preventDefault();const n=$('cname').value.trim();if(!n)return;const id='c'+Date.now().toString(36);put('custom',id,{n:n.slice(0,80),c:$('ccat').value});put('plan',id,{day:tDay,slot:tSlot,o:99});$('cname').value='';toast('Added to '+dlabel(tDay)+' · '+slabel(tSlot));renderAll()});
+$('customform').addEventListener('submit',e=>{e.preventDefault();const n=$('cname').value.trim();if(!n)return;const id='c'+Date.now().toString(36);put('custom',id,{n:n.slice(0,80),c:$('ccat').value});put('plan',id,{day:tDay,slot:tSlot,o:99});$('cname').value='';toast('Added to '+dlabel(tDay)+' · '+slabel(tSlot));renderAll();setTimeout(()=>openEdit(id),300)});
 const isFriend=p=>p.tags.includes('Friend pick');
 function match(p,ignoreGroup){
   if(!ignoreGroup&&grp!=='all'&&groupOf(p)!==grp)return false;
@@ -1277,7 +1299,7 @@ function match(p,ignoreGroup){
 }
 function ideaRow(p){const w=where(p.id),[sl,sc]=SRC(p),o=openIdea===p.id;
   return `<div class="idea ${o?'open':''} ${w?'done':''} ${must(p)?'must':''}" style="--kc:${kindOf(p).col}"><div class="ih"><button class="main" data-itog="${p.id}" aria-expanded="${o}"><strong>${esc(p.n)}</strong><span class="krow">${kindPill(p)}${mustChip(p)}</span><span class="desc">${esc(p.d)}</span><span class="sub"><span class="far">${far(p)}</span><span class="chip ${sc}">${sl}</span>${tixChip(p)}</span></button>${w?`<button class="add done" data-add="${p.id}" aria-label="Planned for ${dlabel(w.day)}, tap to move">✓ ${dlabel(w.day)}<br>${slotsLabel(w.slots)}</button>`:`<button class="add" data-qadd="${p.id}" aria-label="Add ${esc(p.n)}">+</button>`}</div>
-  <div class="ib">${frSay(p)}${p.t?`<p class="plan4">Plan for about ${esc(p.t)}</p>`:''}${tixLine(p)}<div class="btns">${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}<button class="b sm" data-star="${p.id}">${S.stars[p.id]?'★ Saved':'☆ Save'}</button>${p.mine?`<button class="b sm" data-del="${p.id}">Delete</button>`:''}</div></div></div>`}
+  <div class="ib">${frSay(p)}${p.t?`<p class="plan4">Plan for about ${esc(p.t)}</p>`:''}${tixLine(p)}<div class="btns">${learnBtn(p)}${tixBtn(p)}${webBtns(p)}${linkBtns(p)}<button class="b sm" data-star="${p.id}">${S.stars[p.id]?'★ Saved':'☆ Save'}</button>${p.mine?`<button class="b sm pri" data-edit="${p.id}">✎ Edit details</button><button class="b sm" data-del="${p.id}">Delete</button>`:''}</div></div></div>`}
 const AREAS=[
  ['rc','Roma & Condesa','Home turf: tacos, bars and leafy streets, all walkable.',['Roma','Roma Norte','Roma Sur','Condesa','Hipódromo','Hipódromo / Roma','Doctores']],
  ['centro','Centro Histórico','Zócalo, Bellas Artes, cantinas and the old city.',['Centro','Zócalo','Centro / Juárez','Centro norte','Guerrero','Santa María','Buenavista','Tabacalera']],
@@ -1315,6 +1337,7 @@ function renderBuild(){
 }
 $('ideas').addEventListener('click',e=>{
   if(e.target.closest('#donetog')){showDone=!showDone;renderBuild();return}
+  if(e.target.closest('[data-edit]')){openEdit(e.target.closest('[data-edit]').dataset.edit);return}
   const t=e.target.closest('[data-itog],[data-qadd],[data-star],[data-del]');if(!t)return;
   if(t.dataset.itog){const r=t.closest('.idea'),o=!r.classList.contains('open');document.querySelectorAll('#ideas .idea.open').forEach(x=>x.classList.remove('open'));if(o){r.classList.add('open');reveal(r)}t.setAttribute('aria-expanded',o);openIdea=o?t.dataset.itog:null;return}
   if(t.dataset.qadd){openSheet(t.dataset.qadd);return}
@@ -1458,6 +1481,21 @@ function renderBalloonNote(){
     put('days','_balloon',{t:'',done:1});curDay='d4';showAll=false;location.hash='#d4';toast('Balloon added and Tuesday cleared');renderAll(false)};
   $('balskip').onclick=()=>{put('days','_balloon',{t:'',done:1});renderAll(false)};
 }
+/* ---------- edit your own ideas ---------- */
+let eId=null;
+function openEdit(id){const v=S.custom[id];if(!v)return;eId=id;
+  $('ec').innerHTML=Object.entries(CAT).filter(([k])=>k!=='chill').map(([k,c])=>`<option value="${k}">${esc(Array.isArray(c)?c[0]:c)}</option>`).join('');
+  $('en').value=v.n||'';$('ec').value=CAT[v.c]?v.c:'mine';$('ea').value=v.a||'';$('eq').value=v.q&&v.q!==v.n?v.q:'';$('ed').value=v.d||'';$('eu').value=v.u||'';$('et').value=v.t||'';$('efr').checked=!!v.fr;$('efn').value=v.fn||'';
+  $('efrbox').classList.toggle('hide',!v.fr);
+  lastFocus=document.activeElement;lockScroll(true);$('esheet').classList.add('on');$('esheet').querySelector('.in').scrollTop=0;
+}
+$('efr').addEventListener('change',()=>$('efrbox').classList.toggle('hide',!$('efr').checked));
+const closeEdit=()=>{$('esheet').classList.remove('on');lockScroll(false);lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})};
+$('ecancel').onclick=closeEdit;$('esheet').addEventListener('click',e=>{if(e.target.id==='esheet')closeEdit()});
+$('esave').onclick=()=>{const n=$('en').value.trim();if(!n){$('en').focus();return}
+  const v=S.custom[eId]||{},u=$('eu').value.trim();
+  put('custom',eId,{...v,n:n.slice(0,80),c:$('ec').value,a:$('ea').value.trim().slice(0,60),q:($('eq').value.trim()||n).slice(0,300),d:$('ed').value.trim().slice(0,500),u:/^https?:\/\//.test(u)?u.slice(0,300):'',t:$('et').value.trim().slice(0,20),fr:$('efr').checked?1:0,fn:$('efr').checked?$('efn').value.trim().slice(0,200):''});
+  toast('Saved');closeEdit();renderAll(false)};
 /* ---------- trip assistant ---------- */
 const SUGS=['Must hits','Taco spots friends suggested','What’s on Tuesday?','What needs tickets?','Walkable bars near ULIV','Where do we have open time?','Our reservations','Tell me about La Once Mil','Coyoacán ideas we haven’t added'];
 const TOPICS=[
