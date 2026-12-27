@@ -61,7 +61,7 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--pink)}
   <div class="htop"><span class="hdate"><b>¡Vámonos!</b><span>Dec 26 – Jan 1</span></span><button class="sharebtn" id="sharebtn" type="button">Share</button></div>
   <div class="kicker"><b>Chandler &amp; McKenna</b> take on</div><h1>Mexico City</h1>
   <div class="hsub"><a href="https://maps.apple.com/?q=ULIV%20Condesa&amp;address=Mexicali%2083,%20Hip%C3%B3dromo%20Condesa,%20Ciudad%20de%20M%C3%A9xico&amp;ll=19.4100,-99.1772" target="_blank" rel="noopener"><b>ULIV Condesa</b> <span>· Mexicali 83</span> <i>↗</i></a></div>
-  <div class="hmeta"><span class="count" id="countdown">Dec 26 – Jan 1</span><span class="sync"><i class="syncdot"></i><span id="sync">Saved on this device</span></span></div>
+  <div class="hmeta"><span class="count" id="countdown">Dec 26 – Jan 1</span><span class="sync"><i class="syncdot"></i><span id="sync">Saved on this device</span></span><button class="fxpill" id="fxpill" type="button">💱 <span id="fxrate">$1 = 17.5 MXN</span></button></div>
 </div></header>
 <nav class="tabs" aria-label="Sections"><div class="wrap">
   <a href="#d1" data-tab="itin">Itinerary</a><a href="#build" data-tab="build">Build</a><a href="#nye" data-tab="nye">NYE</a><a href="#info" data-tab="info">Trip info</a>
@@ -293,6 +293,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 
 
 <main class="wrap page hide" id="info">
+  <button class="fxcard" type="button" data-fx="1"><span>💱</span><div><b>Pesos ⇄ dollars calculator</b><small id="fxrate2">$1 = 17.5 MXN</small></div><i>›</i></button>
   <div class="subnav"><a href="#info" data-jump="fl">Flights</a><a href="#info" data-jump="bk">To book</a><a href="#info" data-jump="tp">Tips</a></div>
   <section id="fl">
   <h2 style="font-size:28px">Flights & airport</h2>
@@ -428,6 +429,15 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   <label class="echk"><input type="checkbox" id="efr"> A friend suggested this</label>
   <div id="efrbox"><div class="lbl">What they said <span class="opt0">(optional)</span></div><input id="efn" maxlength="200" placeholder="e.g. Gabby: get the mole"></div>
   <div class="foot"><span></span><span class="btns"><button class="b" id="ecancel" type="button">Cancel</button><button class="b pri" id="esave" type="button">Save</button></span></div>
+</div></div>
+<div class="sheet" id="fxsheet" role="dialog" aria-modal="true" aria-labelledby="fxt"><div class="in">
+  <div class="fxhead"><h3 id="fxt">Pesos ⇄ dollars</h3><button class="b sm" id="fxx" type="button">Done</button></div>
+  <label class="fxbox"><span>🇲🇽 MXN</span><input id="fxm" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+  <button class="fxswap" type="button" aria-hidden="true" tabindex="-1">⇅</button>
+  <label class="fxbox"><span>🇺🇸 USD</span><input id="fxu" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+  <div class="fxq" id="fxq"></div>
+  <div class="fxtip" id="fxtip"></div>
+  <p class="fxsrc" id="fxsrc">Using an approximate rate.</p>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -693,6 +703,22 @@ body.locked .askfab{display:none}
 .opt0{font-weight:600;color:var(--mute)}
 .echk{display:flex;gap:10px;align-items:center;margin-top:16px;font-weight:700;font-size:15px}
 .echk input{width:22px;height:22px;accent-color:#ff3d8b}
+</style>
+<style>
+.fxpill{background:rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:99px;font:700 13px 'Plus Jakarta Sans',sans-serif;padding:6px 12px;cursor:pointer}
+.fxcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:#fff;border-radius:20px;box-shadow:var(--sh);padding:16px 18px;margin:4px 0 16px;cursor:pointer;font:inherit;color:var(--ink)}
+.fxcard>span{font-size:28px}.fxcard div{flex:1}.fxcard b{display:block;font-size:16px}.fxcard small{color:var(--mute);font-size:13px;font-weight:600}.fxcard i{font-style:normal;font-size:22px;color:#c9bccf}
+.fxhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.fxhead h3{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.fxbox{display:flex;align-items:center;gap:12px;background:#fbf3f5;border-radius:18px;padding:6px 16px}
+.fxbox span{font-weight:800;font-size:15px;white-space:nowrap;color:var(--mute)}
+.fxbox input{flex:1;min-width:0;border:0;background:transparent;font:800 32px 'Plus Jakarta Sans',sans-serif;color:var(--ink);text-align:right;padding:10px 0;letter-spacing:-.02em}
+.fxbox input:focus{outline:none}.fxbox:focus-within{box-shadow:0 0 0 2px #ff3d8b}
+.fxswap{display:block;margin:-6px auto;position:relative;z-index:1;width:36px;height:36px;border-radius:50%;border:0;background:var(--grad);color:#fff;font-size:18px;box-shadow:0 4px 10px rgba(255,61,139,.3);pointer-events:none}
+.fxq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.fxq button{border:1.5px solid #ffc2d9;background:#fff;color:var(--pinkink);border-radius:12px;padding:10px 0;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.fxtip{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:14px;font-size:14px}.fxtip:empty{display:none}
+.fxtip b{width:100%;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.fxtip span{background:#f4effb;border-radius:10px;padding:6px 10px;font-weight:700}.fxtip small{color:var(--mute);font-weight:600}
+.fxsrc{font-size:12.5px;color:var(--mute);margin-top:14px}
 </style>
 <script>
 {
@@ -1496,6 +1522,28 @@ $('esave').onclick=()=>{const n=$('en').value.trim();if(!n){$('en').focus();retu
   const v=S.custom[eId]||{},u=$('eu').value.trim();
   put('custom',eId,{...v,n:n.slice(0,80),c:$('ec').value,a:$('ea').value.trim().slice(0,60),q:($('eq').value.trim()||n).slice(0,300),d:$('ed').value.trim().slice(0,500),u:/^https?:\/\//.test(u)?u.slice(0,300):'',t:$('et').value.trim().slice(0,20),fr:$('efr').checked?1:0,fn:$('efr').checked?$('efn').value.trim().slice(0,200):''});
   toast('Saved');closeEdit();renderAll(false)};
+/* ---------- pesos calculator ---------- */
+let FX={r:17.5,t:null,src:'approx'};
+try{const c=JSON.parse(localStorage.getItem('cdmx_fx')||'null');if(c&&c.r>5&&c.r<40)FX=c}catch(_){}
+const fxFmt=(n,d)=>isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'';
+function fxShow(){const t=`$1 = ${FX.r.toFixed(2)} MXN`;$('fxrate').textContent=t;const r2=$('fxrate2');if(r2)r2.textContent=t+' · 100 MXN ≈ $'+(100/FX.r).toFixed(2);
+  $('fxsrc').textContent=FX.src==='live'?`Live market rate, updated ${new Date(FX.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. Card and ATM rates run a little worse.`:'Approximate rate, since the live rate couldn’t load. Card and ATM rates run a little worse.'}
+async function fxLoad(){if(FX.src==='live'&&Date.now()-FX.t<3*3600e3){fxShow();return}
+  const tries=[['https://api.frankfurter.app/latest?from=USD&to=MXN',j=>j.rates&&j.rates.MXN],['https://open.er-api.com/v6/latest/USD',j=>j.rates&&j.rates.MXN]];
+  for(const [u,f] of tries){try{const r=await fetch(u);if(!r.ok)continue;const v=f(await r.json());if(v>5&&v<40){FX={r:v,t:Date.now(),src:'live'};try{localStorage.setItem('cdmx_fx',JSON.stringify(FX))}catch(_){}break}}catch(_){}}
+  fxShow();fxCalc('m')}
+const num=v=>parseFloat(String(v).replace(/[^0-9.]/g,''));
+function fxCalc(from){const m=$('fxm'),u=$('fxu');
+  if(from==='m'){const v=num(m.value);u.value=isFinite(v)?fxFmt(v/FX.r,2):''}else{const v=num(u.value);m.value=isFinite(v)?fxFmt(v*FX.r,0):''}
+  const mx=num(m.value);$('fxtip').innerHTML=isFinite(mx)&&mx>0?`<b>Tip</b>${[10,15,20].map(p=>`<span>${p}% · MX$${fxFmt(mx*p/100,0)} <small>($${fxFmt(mx*p/100/FX.r,2)})</small></span>`).join('')}`:''}
+$('fxm').addEventListener('input',()=>fxCalc('m'));$('fxu').addEventListener('input',()=>fxCalc('u'));
+$('fxq').innerHTML=[50,100,200,500,1000,2000].map(v=>`<button type="button" data-v="${v}">MX$${v.toLocaleString()}</button>`).join('');
+$('fxq').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){$('fxm').value=(+b.dataset.v).toLocaleString();fxCalc('m')}});
+function openFx(){lastFocus=document.activeElement;lockScroll(true);$('fxsheet').classList.add('on');fxLoad();setTimeout(()=>$('fxm').focus({preventScroll:true}),250)}
+const closeFx=()=>{$('fxsheet').classList.remove('on');lockScroll(false)};
+$('fxpill').onclick=openFx;$('fxx').onclick=closeFx;$('fxsheet').addEventListener('click',e=>{if(e.target.id==='fxsheet')closeFx()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-fx]'))openFx()});
+fxShow();fxLoad();
 /* ---------- trip assistant ---------- */
 const SUGS=['Must hits','Taco spots friends suggested','What’s on Tuesday?','What needs tickets?','Walkable bars near ULIV','Where do we have open time?','Our reservations','Tell me about La Once Mil','Coyoacán ideas we haven’t added'];
 const TOPICS=[
